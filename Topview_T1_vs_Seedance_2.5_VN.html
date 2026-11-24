@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topview T1 vs Seedance 2.5 — Tổng quan & So sánh</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a2c;--panel2:#182338;--text:#e8edf7;--muted:#aab6cb;--cyan:#62d6e8;--violet:#a78bfa;--line:#2a3852;--green:#7ee0b2;--orange:#ffbd75}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#080d18,#0b1020 30%);color:var(--text);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+main{max-width:1100px;margin:auto;padding:36px 22px 60px}header{padding:36px 30px;border:1px solid var(--line);border-radius:22px;background:radial-gradient(ellipse at top right,#243c62 0,transparent 60%),var(--panel)}
+.eyebrow{color:var(--cyan);letter-spacing:.12em;text-transform:uppercase;font-size:12px;font-weight:800}h1{font-size:clamp(30px,5vw,50px);line-height:1.15;margin:12px 0}h2{font-size:26px;margin:38px 0 14px}h3{font-size:19px;margin:0 0 8px}p{margin:8px 0}a{color:var(--cyan)}.muted{color:var(--muted)}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.chip{border:1px solid var(--line);background:#10192a;border-radius:999px;padding:5px 12px;font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}.card p,.card li{color:var(--muted)}.callout{border-left:4px solid var(--cyan);padding:14px 18px;background:#122237;border-radius:10px;margin:16px 0}.warn{border-left-color:var(--orange);background:#2a2117}
+table{border-collapse:collapse;width:100%;margin:16px 0;background:var(--panel);border-radius:12px;overflow:hidden}th,td{border-bottom:1px solid var(--line);padding:12px 14px;text-align:left;vertical-align:top}th{background:var(--panel2);color:#fff}td{color:var(--muted)}td strong{color:var(--text)}.price{font-size:30px;color:var(--green);font-weight:800}.small{font-size:13px;color:var(--muted)}ul{padding-left:22px}.pill{color:var(--green);font-weight:700}.footer{border-top:1px solid var(--line);padding-top:22px;margin-top:40px;color:var(--muted);font-size:13px}
+@media(max-width:650px){main{padding:18px 12px 36px}header{padding:24px 18px}table{font-size:14px}th,td{padding:9px}}
+</style>
+</head>
+<body><main>
+<header>
+<div class="eyebrow">AI Video Model Brief • cập nhật theo nguồn công bố truy cập 20/11/2026</div>
+<h1>Topview T1<br><span style="color:var(--cyan)">vs Seedance 2.5</span></h1>
+<p>Hồ sơ tổng quan, khả năng tạo video, workflow, giá tham khảo và bảng so sánh hai model trong workflow Topview.</p>
+<div class="chips"><span class="chip">Video tối đa 30 giây</span><span class="chip">1080p</span><span class="chip">Audio generation</span><span class="chip">Multi-reference</span></div>
+</header>
+
+<h2>01 — Topview T1 là gì?</h2>
+<p><strong>Topview T1</strong> là model tạo video AI của Topview, được nền tảng định vị cho sản xuất video mang tính kể chuyện và cinematic: phim ngắn, cảnh drama, animation, music video, cảnh hành động và các video sáng tạo. Model hỗ trợ tạo video từ prompt, ảnh và workflow đa tham chiếu.</p>
+<div class="grid">
+<div class="card"><h3>🎬 Cinematic & storytelling</h3><p>Định hướng các cảnh có bố cục, ánh sáng, cảm xúc và camera movement theo mô tả.</p></div>
+<div class="card"><h3>🧩 Nhiều kiểu đầu vào</h3><p>Text-to-video, image-to-video và các workflow multi-reference/omni-reference tùy chế độ.</p></div>
+<div class="card"><h3>🔊 Có âm thanh</h3><p>Hỗ trợ tạo video có audio ở các chế độ tương ứng; cần kiểm tra lời thoại, sync và chất lượng âm thanh sau generation.</p></div>
+<div class="card"><h3>📽️ Clip dài</h3><p>Thông số công bố cho phép tạo video tối đa 30 giây, với các lựa chọn duration tùy mode.</p></div>
+</div>
+
+<h2>02 — Thông số và workflow</h2>
+<table><thead><tr><th>Thông số</th><th>Topview T1</th></tr></thead><tbody>
+<tr><td>Resolution</td><td><strong>720p / 1080p</strong></td></tr>
+<tr><td>Thời lượng</td><td>Tối đa 30 giây; các lựa chọn thực tế tùy chế độ</td></tr>
+<tr><td>Input modes</td><td>Text-to-video, image-to-video, omni/multi-reference</td></tr>
+<tr><td>Reference assets</td><td>Workflow Topview công bố hỗ trợ tối đa 50 asset tổng hợp (giới hạn từng loại và mode có thể áp dụng)</td></tr>
+<tr><td>Tham chiếu hình ảnh</td><td>Hỗ trợ trong các mode reference</td></tr>
+<tr><td>Tham chiếu video</td><td>Hỗ trợ trong các mode reference</td></tr>
+<tr><td>Tham chiếu âm thanh</td><td>Hỗ trợ; theo tài liệu API Omni Reference, có thể dùng tối đa 10 audio reference</td></tr>
+<tr><td>Tỷ lệ khung hình</td><td>Landscape, portrait, square và các preset khác tùy giao diện</td></tr>
+<tr><td>Audio output</td><td>Có thể bật/tắt audio generation trong một số API workflow</td></tr>
+</tbody></table>
+<div class="callout"><strong>Workflow gợi ý:</strong> chuẩn bị prompt và ảnh/reference → chọn mode → chọn ratio, duration, resolution → tạo video → kiểm tra continuity, motion, thoại và âm thanh → chỉnh prompt và render lại.</div>
+
+<h2>03 — Seedance 2.5 là gì?</h2>
+<p><strong>Seedance 2.5</strong> là model video của ByteDance. Trong tài liệu chính thức ModelArk, Seedance 2.5 được mô tả hỗ trợ tạo clip coherent tối đa 30 giây, nâng giới hạn tham chiếu hình ảnh lên 30 ảnh và tổng tham chiếu tối đa 50 asset ở các cấu hình multimodal được hỗ trợ (30 ảnh + 10 video + 10 audio). Có các workflow video editing, extension và first/last-frame tùy API.</p>
+<div class="grid">
+<div class="card"><h3>30 giây</h3><p>Video generation dài hơn, không nhất thiết phải ghép nhiều đoạn ngắn cho một cảnh.</p></div>
+<div class="card"><h3>50 reference assets</h3><p>Giới hạn tổng hợp được công bố trong workflow Omni: tối đa 30 ảnh + 10 video + 10 audio, tùy điều kiện.</p></div>
+<div class="card"><h3>Draft workflow</h3><p>Trên Topview Platform API, Seedance 2.5 có workflow draft 480p, sau đó final ở resolution cao hơn.</p></div>
+<div class="card"><h3>Video editing / extension</h3><p>Hỗ trợ các workflow chuyên biệt; các giới hạn về ratio và duration phụ thuộc mode, đầu vào.</p></div>
+</div>
+
+<h2>04 — So sánh nhanh</h2>
+<table><thead><tr><th>Tiêu chí</th><th>Topview T1</th><th>Seedance 2.5</th></tr></thead><tbody>
+<tr><td>Nhà phát triển</td><td>Topview</td><td>ByteDance</td></tr>
+<tr><td>Định hướng</td><td>Cinematic storytelling / production, định vị theo giá generation 1080p</td><td>Model video đa năng, nhiều mode và workflow generation/editing</td></tr>
+<tr><td>Độ dài tối đa</td><td>30 giây (tùy mode)</td><td>30 giây (tùy mode)</td></tr>
+<tr><td>Resolution trong workflow Topview</td><td>720p, 1080p</td><td>480p draft; 720p / 1080p ở workflow được hỗ trợ</td></tr>
+<tr><td>Text-to-video</td><td>✔</td><td>✔</td></tr>
+<tr><td>Image-to-video</td><td>✔</td><td>✔</td></tr>
+<tr><td>Multi/Omni reference</td><td>✔</td><td>✔</td></tr>
+<tr><td>Audio generation</td><td>✔ ở mode hỗ trợ</td><td>✔ ở mode hỗ trợ</td></tr>
+<tr><td>Reference asset ceiling</td><td>Topview công bố tối đa 50 asset trong workflow hỗ trợ</td><td>50 asset: tối đa 30 image + 10 video + 10 audio theo tài liệu</td></tr>
+<tr><td>480p draft</td><td>Không được liệt kê trong workflow T1 phổ thông</td><td>Có trong workflow Topview Platform Seedance 2.5</td></tr>
+<tr><td>Giá 1080p 30s — quảng cáo/benchmark Topview</td><td><strong>$6.60</strong></td><td><strong>$17.55</strong></td></tr>
+<tr><td>Giá T1 công bố</td><td>2.2 credits/giây ở 1080p trên trang model</td><td>Giá thay đổi theo workflow, plan và quote thực tế</td></tr>
+</tbody></table>
+
+<h2>05 — So sánh giá tham khảo 1080p, 30 giây</h2>
+<div class="grid">
+<div class="card"><h3>Topview T1</h3><div class="price">$6.60</div><p>1080p • 30 giây</p><p class="small">Theo phép tính giá được Topview công bố.</p></div>
+<div class="card"><h3>Seedance 2.5</h3><div class="price" style="color:var(--orange)">$17.55</div><p>1080p • 30 giây</p><p class="small">Benchmark giá do Topview đưa ra; không phải quote bắt buộc cho mọi tài khoản.</p></div>
+</div>
+<table><thead><tr><th>Clip</th><th>T1 (ước tính theo rate)</th><th>Seedance 2.5 (benchmark Topview)</th></tr></thead><tbody>
+<tr><td>5 giây</td><td>$1.10</td><td>$2.925</td></tr>
+<tr><td>10 giây</td><td>$2.20</td><td>$5.85</td></tr>
+<tr><td>15 giây</td><td>$3.30</td><td>$8.775</td></tr>
+<tr><td>30 giây</td><td>$6.60</td><td>$17.55</td></tr>
+</tbody></table>
+<p class="small">Bảng quy đổi tuyến tính từ benchmark 30 giây. Giá thực tế có thể thay đổi theo plan, mode, resolution, reference-video input, ưu đãi, credits hoặc quote tại thời điểm render. Đối với T1, trang model công bố 2.2 credits/giây 1080p; giá USD ở bảng trên là benchmark Topview đưa ra, không phải quy đổi credits sang USD chung cho mọi gói.</p>
+<div class="callout warn"><strong>Chú ý về so sánh giá:</strong> con số $6.60 vs $17.55 và mức tiết kiệm ~62% là so sánh marketing do Topview công bố. Nên kiểm tra quote trực tiếp ở tài khoản và không coi đây là phép đo độc lập hay cam kết giá cho tất cả user.</div>
+
+<h2>06 — Model nào nên chọn?</h2>
+<div class="grid">
+<div class="card"><h3><span class="pill">Chọn T1 nếu</span></h3><ul>
+<li>Muốn kiểm soát ngân sách 1080p theo rate công bố của T1.</li>
+<li>Làm cinematic scenes, drama, animation, music video.</li>
+<li>Workflow chính là prompt, ảnh và multimodal reference.</li>
+<li>Muốn thử nhiều take/iteration và quan tâm chi phí render.</li>
+</ul></div>
+<div class="card"><h3><span style="color:var(--orange)">Chọn Seedance 2.5 nếu</span></h3><ul>
+<li>Cần workflow draft 480p trong nền tảng có hỗ trợ.</li>
+<li>Muốn dùng workflow chuyên biệt video editing/extension.</li>
+<li>Đang xây pipeline dựa trên hệ sinh thái/API của ByteDance.</li>
+<li>Đã test và thấy chất lượng output phù hợp dự án hơn.</li>
+</ul></div>
+</div>
+<div class="callout"><strong>Đánh giá cân bằng:</strong> thông số và giá không đủ để khẳng định model nào có chất lượng hình ảnh, motion, character consistency, lip-sync hay sound tốt hơn. Cần benchmark bằng prompt và reference giống nhau, kiểm tra nhiều seed/take, rồi đánh giá frame lỗi, motion, audio và độ nhất quán.</div>
+
+<h2>07 — Prompt test mẫu (dùng để benchmark cả hai)</h2>
+<div class="card"><p><strong>Prompt (English):</strong></p>
+<p>A cinematic 30-second scene in a rain-soaked neon alley at night. A young courier in a dark jacket walks toward a small ramen shop, pauses as a holographic sign flickers, then turns toward the camera with a subtle, emotional expression. Begin with a wide establishing shot, slow dolly forward, then transition into a natural medium close-up. Realistic rain physics, reflections on wet pavement, coherent movement, restrained acting, detailed cinematic lighting, atmospheric sound of rain and distant traffic. No captions, no logos, no watermark.</p>
+<p class="small">Benchmark: giữ prompt, duration, aspect ratio, reference image, resolution và tiêu chí chấm giống nhau. Lưu tất cả output, không chỉ chọn clip đẹp nhất.</p></div>
+
+<h2>08 — Checklist đánh giá output</h2>
+<ul>
+<li>Chất lượng hình ảnh / texture / chi tiết gương mặt</li>
+<li>Motion có tự nhiên, không trượt hình hay méo vật thể?</li>
+<li>Continuity của nhân vật, trang phục, background</li>
+<li>Camera movement có đúng prompt, có giật hoặc biến dạng?</li>
+<li>Audio: ambience, hiệu ứng, lời thoại, lip-sync và lỗi âm thanh</li>
+<li>Prompt adherence: cảnh, hành động, thời điểm và bố cục</li>
+<li>Thời gian render, giá mỗi take và số lần retake</li>
+</ul>
+
+<h2>09 — Link chính thức & nguồn tham khảo</h2>
+<ul>
+<li><a href="https://www.topview.ai/topview-t1" target="_blank" rel="noopener">Topview T1 — trang model chính thức</a></li>
+<li><a href="https://www.topview.ai/seedance-2-5-vs-topview-t1" target="_blank" rel="noopener">Topview — so sánh T1 và Seedance 2.5</a></li>
+<li><a href="https://platform.topview.ai/docs/models/topview/topview-t1" target="_blank" rel="noopener">Topview Platform — T1 API Reference</a></li>
+<li><a href="https://platform.topview.ai/docs/models/bytedance/seedance-2.5" target="_blank" rel="noopener">Topview Platform — Seedance 2.5 API Reference</a></li>
+<li><a href="https://docs.byteplus.com/vi/docs/modelark/seedance-2-5" target="_blank" rel="noopener">BytePlus ModelArk — Seedance 2.5 documentation</a></li>
+</ul>
+<div class="footer">
+<p><strong>Ghi chú biên soạn:</strong> Tài liệu tổng quan dựa trên các trang công bố của Topview và tài liệu BytePlus được truy cập ngày 20/11/2026. Topview là nguồn cho benchmark giá và mô tả định vị T1; BytePlus là nguồn cho đặc tính Seedance 2.5. Các thông số, mức giá, hạn mức tham chiếu và tính năng có thể đổi theo phiên bản, tài khoản, region hoặc workflow.</p>
+</div>
+</main></body></html>
