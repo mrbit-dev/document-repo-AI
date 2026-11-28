@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hướng dẫn toàn diện: Hunyuan 4 (Hy4) &amp; ERNIE 5.5 Flash Preview</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --primary-light: #ccfbf1;
+      --primary-dark: #115e59;
+      --accent: #4338ca;
+      --accent-light: #e0e7ff;
+      --amber: #b45309;
+      --amber-light: #fef3c7;
+      --danger: #be123c;
+      --danger-light: #ffe4e6;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.05rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: color 0.15s;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #115e59 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 3rem 2.5rem;
+      margin-bottom: 2.25rem;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 0.28rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      letter-spacing: 0.02em;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.75rem, 3vw, 2.5rem);
+      line-height: 1.25;
+      margin-bottom: 0.85rem;
+      font-weight: 800;
+    }
+
+    .hero p {
+      max-width: 820px;
+      color: #cbd5e1;
+      font-size: 1.05rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 1rem;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+    }
+
+    .stat-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #5eead4;
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      margin-top: 0.25rem;
+    }
+
+    /* Section */
+    section {
+      margin-bottom: 2.75rem;
+      scroll-margin-top: 80px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    h3 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    p {
+      margin-bottom: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.45rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card-accent {
+      border-top: 4px solid var(--primary);
+    }
+
+    .card-indigo {
+      border-top: 4px solid var(--accent);
+    }
+
+    .card-amber {
+      border-top: 4px solid var(--amber);
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-bottom: 0.65rem;
+    }
+
+    .pill-teal {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .pill-indigo {
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .pill-amber {
+      background: var(--amber-light);
+      color: var(--amber);
+    }
+
+    .pill-danger {
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    ul.clean {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    ul.clean li {
+      position: relative;
+      padding-left: 1.25rem;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    ul.clean li::before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: var(--radius);
+      padding: 1.15rem 1.3rem;
+      border-left: 4px solid var(--primary);
+      background: #f0fdfa;
+      margin: 1rem 0;
+    }
+
+    .callout-amber {
+      border-left-color: var(--amber);
+      background: #fffbeb;
+    }
+
+    .callout-danger {
+      border-left-color: var(--danger);
+      background: #fff1f2;
+    }
+
+    .callout strong {
+      color: var(--text);
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+    }
+
+    th, td {
+      padding: 0.85rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    code.inline {
+      background: var(--surface-alt);
+      color: #0f172a;
+      padding: 0.14rem 0.4rem;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86em;
+      border: 1px solid var(--border);
+    }
+
+    /* Tabs & Code Blocks */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .code-wrap {
+      position: relative;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-top: 0.65rem;
+      margin-bottom: 1rem;
+      border: 1px solid #1e293b;
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #1e293b;
+      padding: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      padding: 0.22rem 0.65rem;
+      font-size: 0.78rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    pre {
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.87rem;
+      line-height: 1.55;
+    }
+
+    /* Interactive Diagram & Filter */
+    .diagram-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      margin-bottom: 1.15rem;
+      background: var(--surface);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    /* Cost Calculator */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.35rem;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 0.6rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    .calc-result {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .calc-price {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 720px) {
+      .hero {
+        padding: 2rem 1.35rem;
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge">HY4 &amp; ERNIE</span>
+        <span>Hunyuan 4 &amp; ERNIE 5.5 Flash Guide</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#tong-quan">Tổng quan</a>
+        <a href="#kien-truc">Kiến trúc Hy4</a>
+        <a href="#bien-the">Biến thể</a>
+        <a href="#phan-cung">Phần cứng &amp; Giá</a>
+        <a href="#trien-khai">Triển khai</a>
+        <a href="#giay-phep">Giấy phép</a>
+        <a href="#ernie-55">ERNIE 5.5 Flash</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <span class="hero-tag">Tencent Hunyuan 4 &amp; Baidu ERNIE 5.5 • Cập nhật 11/2026</span>
+      <h1>Cẩm nang toàn tập về Hunyuan 4 (Hy4-Flash) &amp; ERNIE 5.5 Flash Preview</h1>
+      <p>
+        Tổng hợp đầy đủ khái niệm, giải phẫu kiến trúc đột phá (LatentMoE, Engram, Hybrid Attention, DFly2, W4A8/DSpark),
+        thông số kỹ thuật, bảng so sánh sức mạnh thực tế, yêu cầu phần cứng, giá API / gói miễn phí và code triển khai từ A đến Z.
+      </p>
+      <div class="hero-stats">
+        <div class="stat-card">
+          <div class="stat-val">~220B / ~12B</div>
+          <div class="stat-label">Tổng tham số / Kích hoạt mỗi token (Hy4-Flash)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">1,048,576</div>
+          <div class="stat-label">Context Window (1 triệu token gốc)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">&gt;150 tok/s</div>
+          <div class="stat-label">Tốc độ giải mã nhờ DFly2 Speculative</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">1/24 KV Cache</div>
+          <div class="stat-label">Tiết kiệm bộ nhớ ngữ cảnh so với Hy3</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. TỔNG QUAN -->
+    <section id="tong-quan">
+      <div class="section-head">
+        <span class="section-num">1</span>
+        <h2>Tổng quan &amp; Khái niệm cốt lõi</h2>
+      </div>
+
+      <div class="grid-2">
+        <div class="card card-accent">
+          <span class="pill pill-teal">Định nghĩa</span>
+          <h3>Hunyuan 4 (Hy4) là gì?</h3>
+          <p>
+            <strong>Hunyuan 4</strong> (viết tắt là <strong>Hy4</strong>) là thế hệ mô hình AI thứ 4 của Tencent,
+            được thiết kế theo triết lý <em>hiệu năng cao trên chi phí tối thiểu</em> cho các tác vụ agentic,
+            lập trình, phân tích tài liệu dài và xử lý đa phương thức (văn bản + hình ảnh).
+          </p>
+          <ul class="clean">
+            <li><strong>Hy4 / Hy4-preview (Flagship):</strong> Dòng lớn phục vụ qua cloud API (~770B+ tổng tham số, ~49B kích hoạt) cho suy luận nặng và agent phức tạp.</li>
+            <li><strong>Hy4-Flash (Open-Weight):</strong> Bản trọng tâm mở mã nguồn trọng số, đạt <strong>42.1 điểm WorkIndex</strong> (cao hơn mức 39.7 của bản Hy4 preview trước đó) nhưng chi phí chỉ bằng một phần nhỏ.</li>
+          </ul>
+        </div>
+
+        <div class="card card-indigo">
+          <span class="pill pill-indigo">Tại sao lại quan trọng?</span>
+          <h3>Điểm khác biệt của dòng "Flash" thế hệ Hy4</h3>
+          <p>
+            Trước đây, các model nhẹ thường phải cắt giảm kích thước tổng thể khiến tri thức nền bị yếu.
+            Hy4-Flash giải quyết bài toán này bằng cách giữ <strong>dung lượng tri thức khổng lồ (~220B–224B)</strong>
+            nhưng chỉ kích hoạt <strong>~12B tham số</strong> cho mỗi token:
+          </p>
+          <ul class="clean">
+            <li><strong>Text active:</strong> ~11.3B tham số &bull; <strong>Vision active:</strong> ~0.43B tham số.</li>
+            <li><strong>Đa phương thức gốc:</strong> Nhận <em>Image + Text &rarr; Text</em> (đọc biểu đồ, ảnh chụp màn hình, PDF/tài liệu trực quan).</li>
+            <li><strong>Tối ưu Agent &amp; Coding:</strong> Sinh mã nhanh, ít tắc nghẽn ở ngữ cảnh siêu dài tới 1M token.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout callout-amber">
+        <strong>Phân biệt tránh nhầm tên gọi:</strong> Trong cộng đồng dev đôi khi người ta gọi nhầm "Hy4 Flash" khi nhắc tới
+        <strong>Gemini 4 Hydrogen</strong> của Google (vì ký hiệu hóa học của Hydrogen là <em>Hy/H</em> và Hydrogen là bản kế nhiệm dòng Flash của Gemini 4).
+        Tài liệu này tập trung vào <strong>Tencent Hunyuan 4 (Hy4 / Hy4-Flash)</strong> — model open-weight trên Hugging Face (<code class="inline">tencent/Hy4-flash</code>).
+      </div>
+    </section>
+
+    <!-- 2. KIẾN TRÚC & TỪ ĐIỂN KHÁI NIỆM -->
+    <section id="kien-truc">
+      <div class="section-head">
+        <span class="section-num">2</span>
+        <h2>Giải phẫu Kiến trúc &amp; Toàn bộ Khái niệm kỹ thuật</h2>
+      </div>
+
+      <div class="diagram-box" style="margin-bottom: 1.5rem;">
+        <h3 style="margin-bottom: 0.75rem;">Luồng xử lý bên trong kiến trúc Hy4-Flash</h3>
+        <svg viewBox="0 0 980 265" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ kiến trúc Hy4-Flash">
+          <defs>
+            <linearGradient id="gTeal" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0f766e"/>
+              <stop offset="100%" stop-color="#115e59"/>
+            </linearGradient>
+            <linearGradient id="gIndigo" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#4338ca"/>
+              <stop offset="100%" stop-color="#312e81"/>
+            </linearGradient>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+            </marker>
+          </defs>
+
+          <!-- Inputs -->
+          <rect x="15" y="30" width="155" height="72" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="92" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Text Tokenizer</text>
+          <text x="92" y="78" text-anchor="middle" font-size="11" fill="#475569">Tối đa 1M tokens</text>
+
+          <rect x="15" y="155" width="155" height="80" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="92" y="183" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Vision Encoder</text>
+          <text x="92" y="201" text-anchor="middle" font-size="11" fill="#475569">SigLIP2-So400m</text>
+          <text x="92" y="217" text-anchor="middle" font-size="11" fill="#475569">+ MLP Projector (~0.43B)</text>
+
+          <!-- Engram -->
+          <rect x="220" y="22" width="205" height="90" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+          <text x="322" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">Engram Table (64B)</text>
+          <text x="322" y="68" text-anchor="middle" font-size="11" fill="#78350f">Multi-head Hash Lookup</text>
+          <text x="322" y="85" text-anchor="middle" font-size="11" fill="#78350f">Tra cứu Bigram / Trigram</text>
+          <text x="322" y="101" text-anchor="middle" font-size="10.5" fill="#b45309">(Có thể offload lên Host RAM)</text>
+
+          <!-- Backbone -->
+          <rect x="220" y="135" width="470" height="110" rx="12" fill="url(#gTeal)"/>
+          <text x="455" y="162" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">42-Layer Language Backbone (iHC)</text>
+          <text x="455" y="184" text-anchor="middle" font-size="11.5" fill="#ccfbf1">1 Dense Layer + 41 LatentMoE Layers (Kích hoạt 16/512 Routed + 1 Shared Expert)</text>
+          <text x="455" y="205" text-anchor="middle" font-size="11.5" fill="#ccfbf1">Hybrid Attention 1:3 — IndexPool Sparse Attention + Sliding-Window (SWA)</text>
+          <text x="455" y="226" text-anchor="middle" font-size="11" fill="#99f6e4">Giảm KV Cache còn 1/6 Hy4 flagship &amp; 1/24 Hy3 (~11.3B active text)</text>
+
+          <!-- DFly2 -->
+          <rect x="740" y="65" width="225" height="135" rx="12" fill="url(#gIndigo)"/>
+          <text x="852" y="95" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">DFly2 Drafter (0.85B)</text>
+          <text x="852" y="117" text-anchor="middle" font-size="11.5" fill="#e0e7ff">5 lớp Speculative Decoding</text>
+          <text x="852" y="137" text-anchor="middle" font-size="11.5" fill="#e0e7ff">KV Share &amp; Index Share</text>
+          <text x="852" y="157" text-anchor="middle" font-size="11" fill="#c7d2fe">Không tốn thêm KV Cache</text>
+          <text x="852" y="182" text-anchor="middle" font-size="12.5" font-weight="700" fill="#5eead4">&gt;150 tok/s • Tối đa 4.2x</text>
+
+          <!-- Connectors -->
+          <line x1="170" y1="66" x2="218" y2="66" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+          <line x1="170" y1="84" x2="218" y2="155" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+          <line x1="170" y1="195" x2="218" y2="195" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+          <line x1="322" y1="112" x2="322" y2="133" stroke="#d97706" stroke-width="2" marker-end="url(#arrow)"/>
+          <line x1="690" y1="175" x2="738" y2="145" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+        </svg>
+      </div>
+
+      <input type="text" id="conceptSearch" class="search-input" placeholder="Tìm nhanh khái niệm (ví dụ: Engram, LatentMoE, DFly2, SWA, iHC, WorkIndex)..." />
+
+      <div class="grid-2" id="conceptGrid">
+        <div class="card concept-card" data-keywords="latentmoe moe mixture of experts routed shared latent space">
+          <span class="pill pill-teal">1. LatentMoE</span>
+          <h3>Mixture-of-Experts trong không gian ẩn</h3>
+          <p>
+            Thay vì định tuyến token trực tiếp qua các ma trận tham số khổng lồ ở chiều gốc, <strong>LatentMoE</strong> chiếu biểu diễn về
+            <strong>không gian ẩn (latent space)</strong> có số chiều thấp hơn rồi mới xử lý qua các chuyên gia.
+          </p>
+          <ul class="clean">
+            <li>Gồm 512 routed experts, mỗi token chỉ kích hoạt <strong>16 routed experts + 1 shared expert</strong>.</li>
+            <li>Giảm mạnh chi phí truyền dữ liệu bộ nhớ GPU (memory bandwidth bottleneck).</li>
+          </ul>
+        </div>
+
+        <div class="card concept-card" data-keywords="engram n-gram bigram trigram hash lookup 64b offload ram">
+          <span class="pill pill-amber">2. Engram (64B tham số)</span>
+          <h3>Bảng tra cứu N-gram tách rời</h3>
+          <p>
+            <strong>Engram</strong> là ngân hàng lưu trữ các mẫu từ vựng 2-từ (bigram) và 3-từ (trigram) đã được học sẵn,
+            truy xuất tức thì bằng thuật toán băm đa đầu (<em>multi-head hash lookup</em>).
+          </p>
+          <ul class="clean">
+            <li>Nằm ngoài các lớp Transformer chính, bơm tri thức từ vựng rẻ tiền mà không làm chậm tính toán tầng sâu.</li>
+            <li>Chiếm ~64B trong tổng 220B–224B tham số và có thể <strong>offload sang RAM hệ thống</strong> khi thiếu VRAM.</li>
+          </ul>
+        </div>
+
+        <div class="card concept-card" data-keywords="hybrid attention sparse indexpool swa sliding window kv cache 1:3">
+          <span class="pill pill-indigo">3. Hybrid Attention (1:3)</span>
+          <h3>Sparse Attention + Sliding-Window Attention</h3>
+          <p>
+            Thay vì dùng Full Attention cho mọi lớp (vốn tốn bộ nhớ theo bình phương độ dài câu), Hy4-Flash xen kẽ
+            <strong>IndexPool Sparse Attention</strong> và <strong>Sliding-Window Attention (SWA)</strong> theo tỷ lệ <strong>1:3</strong>.
+          </p>
+          <ul class="clean">
+            <li><strong>KV Cache giảm còn 1/6</strong> so với Hy4 flagship và <strong>1/24</strong> so với thế hệ Hy3.</li>
+            <li>Cho phép mở rộng ngữ cảnh lên 1 triệu token với chi phí bộ nhớ khả thi.</li>
+          </ul>
+        </div>
+
+        <div class="card concept-card" data-keywords="dfly2 speculative decoding drafter 0.85b kv share index share">
+          <span class="pill pill-teal">4. DFly2 (0.85B Drafter)</span>
+          <h3>Speculative Decoding dùng chung KV &amp; Index</h3>
+          <p>
+            <strong>DFly2</strong> là mô hình nháp 5 lớp tích hợp sẵn để dự đoán trước nhiều token cùng lúc rồi mô hình chính kiểm tra lại.
+          </p>
+          <ul class="clean">
+            <li>Đột phá ở cơ chế <strong>KV Share &amp; Index Share</strong>: tái sử dụng trực tiếp sparse KV cache và chỉ số sparse của mô hình gốc, gần như không tốn thêm VRAM.</li>
+            <li>Tốc độ vượt <strong>150 tokens/giây</strong>; đạt tăng tốc tới <strong>4.2x</strong> trên benchmark long-context (AgentLongBench).</li>
+          </ul>
+        </div>
+
+        <div class="card concept-card" data-keywords="ihc identity hyper-connections 42 layer vision siglip2 mlp">
+          <span class="pill pill-indigo">5. Backbone 42 lớp, iHC &amp; SigLIP2</span>
+          <h3>Kết nối liên tầng &amp; Thị giác máy tính</h3>
+          <p>
+            Khung ngôn ngữ gồm <strong>42 lớp</strong> (1 lớp Dense FFN đầu + 41 lớp MoE), sử dụng
+            <strong>Identity Hyper-Connections (iHC)</strong> để ổn định luồng thông tin liên tầng khi huấn luyện sâu.
+          </p>
+          <ul class="clean">
+            <li>Phần thị giác dựa trên <strong>SigLIP2-So400m-Patch16-Res512</strong> nối qua MLP projector (~0.43B active).</li>
+            <li>Đọc tốt ảnh chụp màn hình, biểu đồ, bảng biểu và tài liệu phức tạp.</li>
+          </ul>
+        </div>
+
+        <div class="card concept-card" data-keywords="workindex benchmark agentlongbench hiệu năng">
+          <span class="pill pill-amber">6. WorkIndex &amp; Đánh giá thực tế</span>
+          <h3>Benchmark công việc Agent</h3>
+          <p>
+            Bên cạnh các bộ test học thuật, Tencent dùng <strong>WorkIndex</strong> — thước đo mô phỏng quy trình
+            làm việc thực tế của AI Agent (đọc tài liệu, viết code, gọi công cụ như trên WorkBuddy).
+          </p>
+          <ul class="clean">
+            <li><strong>Hy4-Flash đạt 42.1</strong> trên WorkIndex (vượt 39.7 của bản Hy4 preview trước đó).</li>
+            <li>Đánh giá mù (blind human preference) cho thấy độ hài lòng ngang ngửa các model nhẹ cao cấp như Claude Haiku 5.5 với chi phí thấp hơn nhiều.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. BIẾN THỂ TRONG GIA ĐÌNH HY4 -->
+    <section id="bien-the">
+      <div class="section-head">
+        <span class="section-num">3</span>
+        <h2>Các biến thể &amp; So sánh trong dòng Hunyuan 4</h2>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tên biến thể / ID</th>
+              <th>Quy mô tham số</th>
+              <th>Hình thức phát hành</th>
+              <th>Mục đích sử dụng chính</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="inline">tencent/Hy4-flash</code></td>
+              <td>~220B–224B tổng / ~12B active</td>
+              <td>Open-weight (BF16/FP16) &amp; Cloud API</td>
+              <td>Bản chuẩn tối ưu cho chat, coding, agentic workflow và phân tích ảnh/tài liệu.</td>
+            </tr>
+            <tr>
+              <td><code class="inline">tencent/Hy4-flash-FP8</code></td>
+              <td>~220B–224B tổng / Lượng tử FP8</td>
+              <td>Open-weight (FP8)</td>
+              <td>Giảm gần một nửa VRAM so với BF16; phù hợp triển khai production trên GPU Hopper/Blackwell.</td>
+            </tr>
+            <tr>
+              <td><code class="inline">Hy4-flash-Base</code></td>
+              <td>~220B–224B tổng</td>
+              <td>Open-weight (Pre-trained)</td>
+              <td>Dành cho nghiên cứu hoặc fine-tune chuyên sâu từ mô hình nền trước khi instruction-tune.</td>
+            </tr>
+            <tr>
+              <td><strong>Hy4-Flash GGUF (Q4_K_M)</strong></td>
+              <td>~156–168 GB file trọng số</td>
+              <td>Cộng đồng (llama.cpp nhánh <code class="inline">hy_v4</code>)</td>
+              <td>Chạy local trên máy unified memory lớn như Apple Mac Studio 256GB / 512GB.</td>
+            </tr>
+            <tr>
+              <td><strong>Hy4 / Hy4-preview (Flagship)</strong></td>
+              <td>~770B+ tổng / ~49B active</td>
+              <td>Cloud API (ID thống nhất <code class="inline">hy4</code> trên TokenHub)</td>
+              <td>Tác vụ suy luận hạng nặng, nghiên cứu sâu và agent đa bước phức tạp.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. PHẦN CỨNG & GIÁ API -->
+    <section id="phan-cung">
+      <div class="section-head">
+        <span class="section-num">4</span>
+        <h2>Yêu cầu Phần cứng (VRAM/RAM) &amp; Bảng giá API</h2>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 1.5rem;">
+        <div class="card card-accent">
+          <h3>Yêu cầu phần cứng Self-Host</h3>
+          <p>Dù chỉ kích hoạt 12B mỗi token, toàn bộ ~220B trọng số vẫn cần được nạp vào bộ nhớ:</p>
+          <ul class="clean">
+            <li><strong>BF16 / FP16 (~480–529 GB VRAM):</strong> Cần cụm <strong>8× A100 (80GB)</strong>, <strong>8× H100 (80GB)</strong> hoặc <strong>8× RTX PRO 6000 (96GB)</strong> chạy Tensor Parallelism (<code class="inline">tp=8</code>).</li>
+            <li><strong>FP8 (<code class="inline">Hy4-flash-FP8</code>):</strong> Giảm ~50% dung lượng trọng số, tối ưu nhất trên node GPU Hopper (H100/H200) hoặc Blackwell.</li>
+            <li><strong>GGUF 4-bit Q4_K_M (~156–168 GB):</strong> Chạy tốt trên <strong>Mac Studio 256GB hoặc 512GB</strong>. Máy 128GB không đủ chỗ cho model + KV cache.</li>
+            <li><strong>Mẹo giảm VRAM:</strong> Với vLLM, có thể bật tùy chọn đẩy bảng <strong>Engram (64B)</strong> sang RAM hệ thống (Host RAM).</li>
+          </ul>
+        </div>
+
+        <div class="card card-indigo">
+          <h3>Chi phí gọi API tham khảo</h3>
+          <p>Trên các cổng như <strong>OpenRouter</strong> (<code class="inline">tencent/hy4-flash</code>) hoặc <strong>Tencent Cloud TokenHub</strong>:</p>
+          <ul class="clean">
+            <li><strong>Input tokens:</strong> ~$0.070 / 1 triệu token</li>
+            <li><strong>Cached Input tokens:</strong> ~$0.003 / 1 triệu token (rẻ hơn ~23 lần)</li>
+            <li><strong>Output tokens:</strong> ~$0.281 / 1 triệu token</li>
+          </ul>
+          <div class="callout" style="margin-top: 1rem;">
+            Với mức giá này, sử dụng qua API cho nhu cầu cá nhân hoặc sản phẩm vừa và nhỏ tiết kiệm hơn rất nhiều so với thuê server 8 GPU.
+          </div>
+        </div>
+      </div>
+
+      <!-- Cost Calculator -->
+      <div class="card">
+        <h3>Máy tính nhẩm nhanh chi phí API Hy4-Flash</h3>
+        <p>Nhập số lượng token ước tính (đơn vị: triệu token) để tính ngay chi phí:</p>
+        <div class="calc-grid">
+          <div class="field">
+            <label for="inTokens">Input mới (triệu tokens)</label>
+            <input type="number" id="inTokens" value="10" min="0" step="0.5" />
+          </div>
+          <div class="field">
+            <label for="cacheTokens">Cached Input (triệu tokens)</label>
+            <input type="number" id="cacheTokens" value="20" min="0" step="0.5" />
+          </div>
+          <div class="field">
+            <label for="outTokens">Output sinh ra (triệu tokens)</label>
+            <input type="number" id="outTokens" value="2" min="0" step="0.5" />
+          </div>
+        </div>
+        <div class="calc-result">
+          <div>
+            <div style="font-size: 0.88rem; color: var(--text-muted);">Tổng chi phí ước tính (USD)</div>
+            <div class="calc-price" id="calcTotal">$1.32</div>
+          </div>
+          <div style="font-size: 0.86rem; color: var(--text-muted);" id="calcBreakdown">
+            Input: $0.70 • Cache: $0.06 • Output: $0.56
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. HƯỚNG DẪN TRIỂN KHAI -->
+    <section id="trien-khai">
+      <div class="section-head">
+        <span class="section-num">5</span>
+        <h2>Hướng dẫn sử dụng &amp; Triển khai thực tế</h2>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="tab-api">1. Gọi qua OpenRouter API (Nhanh nhất)</button>
+        <button class="tab-btn" data-tab="tab-vllm">2. Tự host bằng vLLM</button>
+        <button class="tab-btn" data-tab="tab-hf">3. Chạy bằng Hugging Face Transformers</button>
+      </div>
+
+      <!-- Tab 1: API -->
+      <div class="tab-panel active" id="tab-api">
+        <div class="card">
+          <h3>Gọi <code class="inline">tencent/hy4-flash</code> chuẩn OpenAI SDK (OpenRouter)</h3>
+          <p>Không cần GPU, tương thích ngay với mọi thư viện OpenAI hiện có:</p>
+          <div class="code-wrap">
+            <div class="code-header">
+              <span>python • openrouter_hy4.py</span>
+              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+<pre>from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://openrouter.ai/api/v1",
+    api_key="YOUR_OPENROUTER_API_KEY",
+)
+
+response = client.chat.completions.create(
+    model="tencent/hy4-flash",
+    messages=[
+        {"role": "system", "content": "Bạn là chuyên gia kỹ thuật phần mềm."},
+        {"role": "user", "content": "Tóm tắt kiến trúc LatentMoE và Engram trong 5 gạch đầu dòng."}
+    ],
+)
+
+print(response.choices[0].message.content)</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: vLLM -->
+      <div class="tab-panel" id="tab-vllm">
+        <div class="card">
+          <h3>Deploy Production Server với vLLM</h3>
+          <p>Cần phiên bản vLLM mới nhất có hỗ trợ kiến trúc <code class="inline">Hy4</code>, Sparse Attention và Engram:</p>
+          <div class="code-wrap">
+            <div class="code-header">
+              <span>bash • Khởi chạy vLLM (8 GPU)</span>
+              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+<pre># Cài đặt vLLM bản mới nhất
+pip install -U vllm
+
+# Chạy server OpenAI-compatible (khuyên dùng tensor-parallel-size 8 cho bản đầy đủ)
+vllm serve "tencent/Hy4-flash" \
+  --tensor-parallel-size 8 \
+  --port 8000</pre>
+          </div>
+
+          <div class="code-wrap">
+            <div class="code-header">
+              <span>bash • Kiểm tra endpoint local</span>
+              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+<pre>curl -X POST "http://localhost:8000/v1/chat/completions" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "model": "tencent/Hy4-flash",
+    "messages": [{"role": "user", "content": "Giải thích cơ chế DFly2 trong Hy4-flash."}]
+  }'</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: HF -->
+      <div class="tab-panel" id="tab-hf">
+        <div class="card">
+          <h3>Chạy Multimodal (Ảnh + Text) bằng Transformers</h3>
+          <p>Sử dụng <code class="inline">pipeline("image-text-to-text")</code> trực tiếp từ Hugging Face:</p>
+          <div class="code-wrap">
+            <div class="code-header">
+              <span>python • transformers_hy4.py</span>
+              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+<pre>from transformers import pipeline
+
+pipe = pipeline("image-text-to-text", model="tencent/Hy4-flash")
+
+messages = [
+    {
+        "role": "user",
+        "content": [
+            {
+                "type": "image",
+                "url": "https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/p-blog/candy.JPG",
+            },
+            {"type": "text", "text": "Trong hình có con vật gì?"},
+        ],
+    },
+]
+
+response = pipe(text=messages)
+print(response)</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. GIẤY PHÉP & LƯU Ý -->
+    <section id="giay-phep">
+      <div class="section-head">
+        <span class="section-num">6</span>
+        <h2>Giấy phép (Tencent Hy License 1.0) &amp; Lưu ý quan trọng</h2>
+      </div>
+
+      <div class="card">
+        <span class="pill pill-danger">Lưu ý pháp lý trước khi thương mại hóa</span>
+        <h3>Tencent Hy License 1.0 (Không phải Apache 2.0 thuần túy)</h3>
+        <p>
+          Dù được xây dựng dựa trên Apache 2.0 và cho phép sử dụng miễn phí bản quyền cho hầu hết nhu cầu,
+          trọng số <code class="inline">Hy4-flash</code> có thêm điều khoản riêng:
+        </p>
+        <ul class="clean">
+          <li><strong>Chạy nội bộ / Cá nhân / Nghiên cứu:</strong> Được phép hoàn toàn, miễn phí bản quyền.</li>
+          <li><strong>Tích hợp vào sản phẩm nội bộ doanh nghiệp:</strong> Được phép sử dụng trực tiếp.</li>
+          <li><strong>Điều khoản MaaS (Section 10):</strong> Nếu bạn dùng model để kinh doanh dịch vụ <strong>Model-as-a-Service (MaaS)</strong> — tức cung cấp API inference hoặc dịch vụ fine-tune công khai cho bên thứ ba ở quy mô lớn — bạn cần xin cấp phép/thỏa thuận thương mại riêng với Tencent.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 7. BAIDU ERNIE 5.5 FLASH PREVIEW -->
+    <section id="ernie-55">
+      <div class="section-head">
+        <span class="section-num">7</span>
+        <h2>Bổ sung: Baidu ERNIE 5.5 Flash Preview (<code class="inline">:free</code>) &amp; So sánh Sức mạnh</h2>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 1.5rem;">
+        <div class="card card-accent">
+          <span class="pill pill-teal">Baidu Sparse MoE • Apache 2.0</span>
+          <h3>Thông số &amp; Kiến trúc ERNIE 5.5 Flash Preview</h3>
+          <p>
+            <strong>ERNIE 5.5 Flash Preview</strong> (<code class="inline">baidu/ernie-5.5-flash-preview:free</code>) là mô hình
+            MoE thưa do Baidu phát hành mở trọng số theo giấy phép <strong>Apache 2.0</strong>, tối ưu cho tốc độ cao,
+            đọc kho mã lớn và tự động hóa tác vụ agent.
+          </p>
+          <ul class="clean">
+            <li><strong>Quy mô tham số:</strong> <strong>280B tổng</strong> / chỉ kích hoạt <strong>14B tham số mỗi token</strong>.</li>
+            <li><strong>Context &amp; Output:</strong> Ngữ cảnh gốc <strong>1,024,000 tokens</strong> (huấn luyện trước ở 128k trên 33.5T token rồi mở rộng lên 1M); trần output lên tới <strong>~921,600 tokens</strong>.</li>
+            <li><strong>Lượng tử hóa W4A8 / MXFP4 (QAT):</strong> Các routed expert dùng trọng số 4-bit và activation 8-bit ngay từ lúc huấn luyện (Quantization-Aware Training) nên giảm mạnh bộ nhớ mà không sụt chất lượng.</li>
+            <li><strong>DSpark Speculative Decoding:</strong> Đầu nháp MoE tích hợp đạt chiều dài chấp nhận trung bình <strong>&gt;5.5 token</strong>, giúp tốc độ đạt <strong>&gt;200 tok/s</strong> trên Qianfan.</li>
+            <li><strong>Triển khai &amp; Hạ tầng:</strong> Hỗ trợ Day-0 trên <strong>vLLM</strong> (qua plugin <code class="inline">vLLM-ERNIE</code>) và <strong>SGLang</strong>, hỗ trợ reasoning, tool calling và structured outputs.</li>
+          </ul>
+        </div>
+
+        <div class="card card-indigo">
+          <span class="pill pill-indigo">OpenRouter Free Tier</span>
+          <h3>Giới hạn dùng miễn phí &amp; Điểm mạnh / Điểm yếu</h3>
+          <ul class="clean" style="margin-bottom: 1rem;">
+            <li><strong>Chi phí trên OpenRouter (<code class="inline">:free</code>):</strong> $0 input / $0 output.</li>
+            <li><strong>Giới hạn tốc độ (Rate limit):</strong> Khoảng <strong>20 RPM</strong> (request/phút) và <strong>50 RPD</strong> (request/ngày) cho tài khoản chưa nạp tiền; tăng lên <strong>1,000 RPD</strong> nếu tài khoản OpenRouter có số dư dương.</li>
+            <li><strong>Điểm mạnh:</strong> Xuất sắc trong tự động hóa văn phòng, spreadsheet, gọi tool/MCP, sinh script game engine (Unreal, Unity, Godot) hoặc script 3D/CAD (Blender) và xử lý repo lớn.</li>
+            <li><strong>Điểm yếu:</strong> Là checkpoint trung gian (<em>Preview</em>) nên còn dễ vấp ở edge-case hoặc rò rỉ ngôn ngữ khác; chủ yếu thiên về <strong>text/code</strong> (không thiên về nhận diện ảnh đa phương thức như Hy4-Flash).</li>
+          </ul>
+          <div class="callout callout-amber" style="margin-bottom: 0;">
+            <strong>Trả lời câu hỏi "Sức mạnh ngang model nào?":</strong><br/>
+            &bull; <strong>Tác vụ nhẹ / vừa / Agent văn phòng / Coding tầm trung:</strong> Ngang tầm và nhỉnh nhẹ hơn <strong>DeepSeek-V4.1-Flash</strong> và <strong>GLM-5.3-Flash</strong>.<br/>
+            &bull; <strong>Tác vụ khó (toán, khoa học, kiến trúc code đa bước):</strong> Thua rõ nhóm flagship như <strong>Claude Opus 5.5</strong> và <strong>GPT-6.1 Sol</strong>.
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin-bottom: 0.75rem;">Bảng điểm Benchmark &amp; So sánh trực tiếp theo từng nhóm tác vụ</h3>
+      <div class="table-wrap" style="margin-bottom: 1.5rem;">
+        <table>
+          <thead>
+            <tr>
+              <th>Model / Nhóm đối chiếu</th>
+              <th>Quy mô (Tổng / Active)</th>
+              <th>Tác vụ nhẹ &amp; Agent công cụ</th>
+              <th>Tác vụ khó (Coding sâu / Logic / Khoa học)</th>
+              <th>Đặc điểm nổi bật</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>ERNIE 5.5 Flash Preview</strong><br/><span style="font-size: 0.82rem; color: var(--text-muted);">Baidu • Apache 2.0</span></td>
+              <td>280B / 14B active</td>
+              <td><strong>Rất mạnh:</strong> AutomationBench ~61.9%, OfficeQA Pro V2 ~67.9%, top đầu SpreadsheetBench V2 &amp; MCP-Atlas</td>
+              <td><strong>Trung bình khá:</strong> Terminal-Bench 4.0 ~46.5%, DeepSWE v1.1 ~71.2%, Humanity's Last Exam (text) ~46.4%</td>
+              <td>1M context, &gt;200 tok/s (DSpark), miễn phí trên OpenRouter (<code class="inline">:free</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>DeepSeek-V4.1-Flash</strong><br/><span style="font-size: 0.82rem; color: var(--text-muted);">Đối thủ ngang tầm trực tiếp</span></td>
+              <td>Nhóm Flash MoE</td>
+              <td>Mạnh về truy xuất dữ liệu dài (<em>ChineseSimpleQA</em>, <em>InfiniteBench</em>)</td>
+              <td>Terminal-Bench 4.0 ~42.3% (nhỉnh hơn ở một số bài toán suy luận toán học thuần túy)</td>
+              <td>Cạnh tranh trực diện với ERNIE 5.5 Flash về tỷ lệ hiệu năng/chi phí.</td>
+            </tr>
+            <tr>
+              <td><strong>GLM-5.3-Flash</strong><br/><span style="font-size: 0.82rem; color: var(--text-muted);">Zhipu AI</span></td>
+              <td>Nhóm Flash MoE</td>
+              <td>Ngang ngửa ở trích xuất dữ liệu cấu trúc &amp; song ngữ Anh–Trung</td>
+              <td>Terminal-Bench 4.0 ~35.8% (thấp hơn ERNIE 5.5 Flash ở tác vụ terminal)</td>
+              <td>Thế mạnh song ngữ và tích hợp quy trình doanh nghiệp.</td>
+            </tr>
+            <tr>
+              <td><strong>Tencent Hy4-Flash</strong><br/><span style="font-size: 0.82rem; color: var(--text-muted);">Tencent • Hy License 1.0</span></td>
+              <td>~220B / ~12B active</td>
+              <td><strong>WorkIndex 42.1</strong>, mạnh đọc biểu đồ/ảnh chụp màn hình nhờ Vision Encoder gốc</td>
+              <td>Cạnh tranh tốt ở coding &amp; agent thực dụng, độ hài lòng người dùng cao</td>
+              <td>Đa phương thức gốc (Ảnh + Text), Engram 64B &amp; Hybrid Attention giảm KV cache 1/24.</td>
+            </tr>
+            <tr>
+              <td><strong>Claude Opus 5.5 / GPT-6.1 Sol</strong><br/><span style="font-size: 0.82rem; color: var(--text-muted);">Flagship đóng</span></td>
+              <td>Frontier Flagship</td>
+              <td>Chuẩn mực cao nhưng chi phí &amp; độ trễ lớn hơn nhiều</td>
+              <td><strong>Vượt trội rõ rệt:</strong> Terminal-Bench 4.0 ~63.6–66.4%, giải tốt bài toán khoa học &amp; logic đa bước</td>
+              <td>Lựa chọn bắt buộc cho kiến trúc phức tạp, debug sâu hoặc suy luận học thuật khó.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Code gọi <code class="inline">baidu/ernie-5.5-flash-preview:free</code> trên OpenRouter</h3>
+        <p>Sử dụng trực tiếp qua OpenAI SDK với model ID miễn phí trên OpenRouter:</p>
+        <div class="code-wrap">
+          <div class="code-header">
+            <span>python • openrouter_ernie55.py</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+          </div>
+<pre>from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://openrouter.ai/api/v1",
+    api_key="YOUR_OPENROUTER_API_KEY",
+)
+
+response = client.chat.completions.create(
+    model="baidu/ernie-5.5-flash-preview:free",
+    messages=[
+        {"role": "system", "content": "Bạn là kỹ sư phần mềm và chuyên gia tự động hóa."},
+        {"role": "user", "content": "Phân tích cấu trúc thư mục và viết script Python tự động tổng hợp báo cáo."}
+    ],
+)
+
+print(response.choices[0].message.content)</pre>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Tài liệu tổng hợp về <strong>Tencent Hunyuan 4 (Hy4 &amp; Hy4-Flash)</strong> &amp; <strong>Baidu ERNIE 5.5 Flash Preview</strong> • Cập nhật tháng 11/2026
+    </footer>
+  </main>
+
+  <script>
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(target).classList.add('active');
+      });
+    });
+
+    // Copy code
+    function copyCode(button) {
+      const code = button.closest('.code-wrap').querySelector('pre').innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        const old = button.innerText;
+        button.innerText = 'Đã copy!';
+        setTimeout(() => (button.innerText = old), 1500);
+      });
+    }
+
+    // Concept search filter
+    const searchInput = document.getElementById('conceptSearch');
+    const conceptCards = document.querySelectorAll('.concept-card');
+    searchInput.addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      conceptCards.forEach((card) => {
+        const text = (card.innerText + ' ' + (card.dataset.keywords || '')).toLowerCase();
+        card.style.display = text.includes(q) ? '' : 'none';
+      });
+    });
+
+    // Cost calculator
+    const inEl = document.getElementById('inTokens');
+    const cacheEl = document.getElementById('cacheTokens');
+    const outEl = document.getElementById('outTokens');
+    const totalEl = document.getElementById('calcTotal');
+    const breakdownEl = document.getElementById('calcBreakdown');
+
+    function updateCost() {
+      const inM = Math.max(0, parseFloat(inEl.value) || 0);
+      const cacheM = Math.max(0, parseFloat(cacheEl.value) || 0);
+      const outM = Math.max(0, parseFloat(outEl.value) || 0);
+
+      const inCost = inM * 0.070;
+      const cacheCost = cacheM * 0.003;
+      const outCost = outM * 0.281;
+      const total = inCost + cacheCost + outCost;
+
+      totalEl.textContent = '$' + total.toFixed(2);
+      breakdownEl.textContent = `Input: $${inCost.toFixed(3)} • Cache: $${cacheCost.toFixed(3)} • Output: $${outCost.toFixed(3)}`;
+    }
+
+    [inEl, cacheEl, outEl].forEach((el) => el.addEventListener('input', updateCost));
+    updateCost();
+  </script>
+</body>
+</html>

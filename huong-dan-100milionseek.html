@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hướng dẫn toàn diện Endpoint 100milionseek (deepseek-v4.1-flash-free &amp; JEV)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --primary-light: #ccfbf1;
+      --primary-dark: #115e59;
+      --accent: #4338ca;
+      --accent-light: #e0e7ff;
+      --amber: #b45309;
+      --amber-light: #fef3c7;
+      --danger: #be123c;
+      --danger-light: #ffe4e6;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      font-size: 1.02rem;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.05rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: color 0.15s;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #115e59 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 2.8rem 2.4rem;
+      margin-bottom: 2.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 0.28rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.7rem, 3vw, 2.45rem);
+      line-height: 1.25;
+      margin-bottom: 0.85rem;
+      font-weight: 800;
+    }
+
+    .hero p {
+      max-width: 840px;
+      color: #cbd5e1;
+      font-size: 1.03rem;
+      margin-bottom: 1.65rem;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 1rem;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+    }
+
+    .stat-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #5eead4;
+      line-height: 1.25;
+    }
+
+    .stat-label {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      margin-top: 0.25rem;
+    }
+
+    section {
+      margin-bottom: 2.75rem;
+      scroll-margin-top: 80px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    h2 {
+      font-size: 1.48rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    h3 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-bottom: 0.55rem;
+      color: var(--text);
+    }
+
+    p {
+      margin-bottom: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.45rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card-accent {
+      border-top: 4px solid var(--primary);
+    }
+
+    .card-indigo {
+      border-top: 4px solid var(--accent);
+    }
+
+    .card-amber {
+      border-top: 4px solid var(--amber);
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-bottom: 0.65rem;
+    }
+
+    .pill-teal {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .pill-indigo {
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .pill-amber {
+      background: var(--amber-light);
+      color: var(--amber);
+    }
+
+    .pill-danger {
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    ul.clean {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    ul.clean li {
+      position: relative;
+      padding-left: 1.25rem;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    ul.clean li::before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .callout {
+      border-radius: var(--radius);
+      padding: 1.1rem 1.3rem;
+      border-left: 4px solid var(--primary);
+      background: #f0fdfa;
+      margin: 1rem 0;
+      color: var(--text-muted);
+    }
+
+    .callout-amber {
+      border-left-color: var(--amber);
+      background: #fffbeb;
+    }
+
+    .callout-danger {
+      border-left-color: var(--danger);
+      background: #fff1f2;
+    }
+
+    .callout strong {
+      color: var(--text);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+    }
+
+    th, td {
+      padding: 0.85rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    code.inline {
+      background: var(--surface-alt);
+      color: #0f172a;
+      padding: 0.14rem 0.42rem;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86em;
+      border: 1px solid var(--border);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .code-wrap {
+      position: relative;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-top: 0.65rem;
+      margin-bottom: 1rem;
+      border: 1px solid #1e293b;
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #1e293b;
+      padding: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      padding: 0.22rem 0.65rem;
+      font-size: 0.78rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    pre {
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.87rem;
+      line-height: 1.55;
+    }
+
+    /* Playground */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.35rem;
+    }
+
+    .field input, .field textarea, .field select {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.93rem;
+      font-family: inherit;
+      background: var(--surface);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.65rem 1.15rem;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 1.15rem;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .output-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86rem;
+      white-space: pre-wrap;
+      min-height: 110px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 720px) {
+      .hero {
+        padding: 2rem 1.35rem;
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge">API GUIDE</span>
+        <span>100milionseek Endpoint Handbook</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#tong-quan">Tổng quan &amp; Quota</a>
+        <a href="#models">Danh sách Model</a>
+        <a href="#tuong-thich">Tương thích Agent</a>
+        <a href="#cau-hinh">Cấu hình &amp; Code</a>
+        <a href="#playground">Test trực tiếp</a>
+        <a href="#loi-thuong-gap">Xử lý lỗi</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <span class="hero-tag">OpenAI-Compatible Gateway • Kiểm chứng thực tế 28/11/2026</span>
+      <h1>Hướng dẫn toàn tập Endpoint <code style="color:#5eead4; font-family:monospace;">100milionseek.top</code></h1>
+      <p>
+        Tài liệu đầy đủ về các endpoint, danh sách model miễn phí khả dụng, cơ chế hạn mức 500 triệu token/ngày,
+        khả năng tương thích với AI Agent (Cline, Roo Code, Claude Code qua proxy) và bộ code triển khai an toàn.
+      </p>
+      <div class="hero-stats">
+        <div class="stat-card">
+          <div class="stat-val">500M / ngày</div>
+          <div class="stat-label">Hạn mức quota reset 00:00 UTC (07:00 VN)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">198K / 65K</div>
+          <div class="stat-label">Context / Max Output (deepseek-v4.1-flash-free)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">Tool Calling</div>
+          <div class="stat-label">Hỗ trợ chuẩn OpenAI tool_calls (HTTP 200)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">Bảo mật Key</div>
+          <div class="stat-label">API key thật đã được ẩn hoàn toàn khỏi tài liệu</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="callout callout-amber">
+      <strong>Lưu ý bảo mật:</strong> Toàn bộ file hướng dẫn này sử dụng chuỗi thay thế <code class="inline">YOUR_API_KEY_HERE</code> thay cho API key thật của bạn để đảm bảo an toàn khi lưu trữ hoặc chia sẻ. Khi dùng thực tế, hãy nạp key qua biến môi trường (<code class="inline">.env</code>) hoặc nhập trực tiếp vào ô mật khẩu ở mục Test nhanh bên dưới.
+    </div>
+
+    <!-- 1. TỔNG QUAN & QUOTA -->
+    <section id="tong-quan">
+      <div class="section-head">
+        <span class="section-num">1</span>
+        <h2>Tổng quan Endpoint &amp; Cơ chế Quota</h2>
+      </div>
+
+      <div class="grid-2">
+        <div class="card card-accent">
+          <span class="pill pill-teal">Địa chỉ kết nối</span>
+          <h3>Các đường dẫn chính của Gateway</h3>
+          <ul class="clean">
+            <li><strong>Base URL (cho SDK &amp; Agent):</strong> <code class="inline">https://100milionseek.top/v1</code></li>
+            <li><strong>Chat &amp; Code Completions:</strong> <code class="inline">POST https://100milionseek.top/v1/chat/completions</code></li>
+            <li><strong>Liệt kê danh sách Model:</strong> <code class="inline">GET https://100milionseek.top/v1/models</code></li>
+            <li><strong>Judge Model chuyên biệt:</strong> <code class="inline">POST https://100milionseek.top/v1/systemone</code></li>
+            <li><strong>Quản lý gói / Nâng cấp hạn mức:</strong> <code class="inline">https://100milionseek.top/dashboard#billing</code></li>
+          </ul>
+        </div>
+
+        <div class="card card-indigo">
+          <span class="pill pill-indigo">Theo dõi hạn mức qua HTTP Headers</span>
+          <h3>Cách đọc Quota trực tiếp từ mỗi Response</h3>
+          <p>
+            Mỗi lần gọi thành công, server trả về 4 HTTP header giúp bạn giám sát mức tiêu thụ theo thời gian thực:
+          </p>
+          <ul class="clean">
+            <li><code class="inline">x-quota-limit</code>: Tổng hạn mức ngày (mặc định <code class="inline">500000000</code> — 500 triệu).</li>
+            <li><code class="inline">x-quota-used</code>: Số đơn vị/token đã sử dụng trong chu kỳ hiện tại.</li>
+            <li><code class="inline">x-quota-remaining</code>: Số dư còn lại trong ngày.</li>
+            <li><code class="inline">x-quota-reset</code>: Mốc reset theo giờ UTC (<code class="inline">00:00:00Z</code>, tức <strong>07:00 sáng giờ Việt Nam</strong>).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. DANH SÁCH MODEL -->
+    <section id="models">
+      <div class="section-head">
+        <span class="section-num">2</span>
+        <h2>Danh sách Model miễn phí &amp; Thông số kiểm chứng</h2>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Model ID</th>
+              <th>Endpoint bắt buộc</th>
+              <th>Thông số kỹ thuật</th>
+              <th>Hệ số Quota</th>
+              <th>Khả năng sử dụng thực tế</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="inline">deepseek-v4.1-flash-free</code></td>
+              <td><code class="inline">/v1/chat/completions</code></td>
+              <td>
+                Context: <strong>198,000 tokens</strong><br/>
+                Max Output: <strong>65,536 tokens</strong>
+              </td>
+              <td><code class="inline">1</code> (1x price)</td>
+              <td>
+                <span class="pill pill-teal" style="margin-bottom:0;">Khả dụng cho Chat / Code / Agent</span><br/>
+                <span style="font-size:0.88rem; color:var(--text-muted);">Đã kiểm chứng trả lời bình thường và hỗ trợ đầy đủ OpenAI <code class="inline">tool_calls</code>.</span>
+              </td>
+            </tr>
+            <tr>
+              <td><code class="inline">jev-1.13-free</code><br/><span style="font-size:0.82rem; color:var(--text-muted);">Tên hiển thị: JEV</span></td>
+              <td><code class="inline">/v1/systemone</code></td>
+              <td>Chuyên biệt chấm điểm (Judge model)</td>
+              <td><code class="inline">0.2</code> (1/5 price)</td>
+              <td>
+                <span class="pill pill-danger" style="margin-bottom:0;">Không dùng để chat/code</span><br/>
+                <span style="font-size:0.88rem; color:var(--text-muted);">Chỉ nhận JSON dạng <code class="inline">{model, state, questions}</code>; gọi vào <code class="inline">/v1/chat/completions</code> sẽ báo lỗi <code class="inline">wrong_endpoint</code>.</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. TƯƠNG THÍCH ENDPOINT & AI AGENT -->
+    <section id="tuong-thich">
+      <div class="section-head">
+        <span class="section-num">3</span>
+        <h2>Ma trận Tương thích API &amp; AI Agent</h2>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 1.25rem;">
+        <div class="card">
+          <h3>Kết quả kiểm tra từng chuẩn API trên server</h3>
+          <div class="table-wrap" style="box-shadow:none;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Đường dẫn / Chuẩn</th>
+                  <th>Trạng thái</th>
+                  <th>Ý nghĩa</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code class="inline">GET /v1/models</code></td>
+                  <td><strong>200 OK</strong></td>
+                  <td>Liệt kê 2 model free.</td>
+                </tr>
+                <tr>
+                  <td><code class="inline">POST /v1/chat/completions</code></td>
+                  <td><strong>200 OK</strong></td>
+                  <td>Hỗ trợ chat, code &amp; <code class="inline">tools</code>.</td>
+                </tr>
+                <tr>
+                  <td><code class="inline">POST /v1/systemone</code></td>
+                  <td><strong>Hoạt động</strong></td>
+                  <td>Chỉ dành cho judge model <code class="inline">jev-1.13-free</code>.</td>
+                </tr>
+                <tr>
+                  <td><code class="inline">POST /v1/messages</code></td>
+                  <td><strong>404 Not Found</strong></td>
+                  <td>Không hỗ trợ chuẩn Anthropic (Claude Code).</td>
+                </tr>
+                <tr>
+                  <td><code class="inline">POST /v1/responses</code></td>
+                  <td><strong>404 Not Found</strong></td>
+                  <td>Không hỗ trợ OpenAI Responses API mới.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Gắn vào các AI Agent phổ biến</h3>
+          <ul class="clean">
+            <li><strong>Cline / Roo Code / Kilo Code / Continue / OpenCode / Aider:</strong> Gắn trực tiếp được ngay bằng chế độ <em>OpenAI Compatible</em>.</li>
+            <li><strong>Claude Code:</strong> <strong>Không gắn thẳng được</strong> vì Claude Code mặc định gọi <code class="inline">/v1/messages</code>. Muốn dùng phải chạy thêm proxy chuyển đổi ở local như <strong>LiteLLM Proxy</strong> hoặc <strong>Claude Code Router</strong>.</li>
+            <li><strong>Codex / Agent ép chuẩn <code class="inline">/v1/responses</code>:</strong> Cần chỉnh cấu hình ép dùng <code class="inline">chat_completions</code> (wire API kiểu cũ) hoặc đi qua LiteLLM.</li>
+          </ul>
+          <div class="callout" style="margin-top: 1rem; margin-bottom: 0;">
+            <strong>Mẹo cho Agent:</strong> Luôn bật <strong>auto-retry</strong> vì gói miễn phí đôi lúc trả về <code class="inline">503 upstream_busy</code> khi cao điểm.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. CẤU HÌNH & CODE MẪU -->
+    <section id="cau-hinh">
+      <div class="section-head">
+        <span class="section-num">4</span>
+        <h2>Hướng dẫn Cấu hình &amp; Code mẫu (Đã ẩn API Key)</h2>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="t-agent">1. Cline / Roo Code / OpenCode</button>
+        <button class="tab-btn" data-tab="t-claude">2. Claude Code (Qua LiteLLM Proxy)</button>
+        <button class="tab-btn" data-tab="t-python">3. Python SDK + Retry</button>
+        <button class="tab-btn" data-tab="t-quota">4. Kiểm tra Quota (PowerShell / cURL)</button>
+      </div>
+
+      <!-- Tab 1 -->
+      <div class="tab-panel active" id="t-agent">
+        <div class="card">
+          <h3>Thông số điền vào các Agent chuẩn OpenAI</h3>
+          <p>Áp dụng cho Cline, Roo Code, Kilo Code, Continue, OpenCode, Cherry Studio, Chatbox...</p>
+          <div class="code-wrap">
+            <div class="code-header">
+              <span>config • Thông số chuẩn OpenAI-Compatible</span>
+              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+<pre>API Provider : OpenAI Compatible
+Base URL     : https://100milionseek.top/v1
+API Key      : YOUR_API_KEY_HERE
+Model ID     : deepseek-v4.1-flash-free
+Context Size : 198000
+Max Output   : 65536</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2 -->
+      <div class="tab-panel" id="t-claude">
+        <div class="card">
+          <h3>Cầu nối chạy Claude Code bằng LiteLLM Proxy</h3>
+          <p>LiteLLM sẽ nhận chuẩn Anthropic <code class="inline">/v1/messages</code> từ Claude Code và dịch sang <code class="inline">/v1/chat/completions</code> gửi lên <code class="inline">100milionseek.top</code>:</p>
+          <div class="code-wrap">
+            <div class="code-header">
+              <span>yaml • litellm_config.yaml</span>
+              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+<pre>model_list:
+  - model_name: deepseek-v4.1-flash-free
+    litellm_params:
+      model: openai/deepseek-v4.1-flash-free
+      api_base: https://100milionseek.top/v1
+      api_key: os.environ/SEEK_API_KEY</pre>
+          </div>
+
+          <div class="code-wrap">
+            <div class="code-header">
+              <span>powershell • Chạy proxy &amp; mở Claude Code</span>
+              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+<pre># 1. Cài LiteLLM (kèm proxy)
+pip install "litellm[proxy]"
+
+# 2. Khởi chạy proxy local ở cổng 4000 (Cửa sổ Terminal 1)
+$env:SEEK_API_KEY = "YOUR_API_KEY_HERE"
+litellm --config litellm_config.yaml --port 4000
+
+# 3. Trỏ Claude Code về proxy local (Cửa sổ Terminal 2)
+$env:ANTHROPIC_BASE_URL = "http://localhost:4000"
+$env:ANTHROPIC_AUTH_TOKEN = "dummy-local-token"
+$env:ANTHROPIC_MODEL = "deepseek-v4.1-flash-free"
+claude</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3 -->
+      <div class="tab-panel" id="t-python">
+        <div class="card">
+          <h3>Gọi API bằng Python (có Tool Calling &amp; Retry khi 503)</h3>
+          <div class="code-wrap">
+            <div class="code-header">
+              <span>python • seek_client.py</span>
+              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+<pre>import os
+import time
+from openai import OpenAI, APIStatusError
+
+client = OpenAI(
+    base_url="https://100milionseek.top/v1",
+    api_key=os.environ.get("SEEK_API_KEY", "YOUR_API_KEY_HERE"),
+)
+
+def chat_with_retry(messages, max_retries=3):
+    for attempt in range(max_retries):
+        try:
+            resp = client.chat.completions.create(
+                model="deepseek-v4.1-flash-free",
+                messages=messages,
+                max_tokens=2048,
+            )
+            return resp.choices[0].message.content
+        except APIStatusError as e:
+            if e.status_code == 503 and attempt < max_retries - 1:
+                time.sleep(20)  # server thường gợi ý retry_after_s = 20
+                continue
+            raise
+
+print(chat_with_retry([{"role": "user", "content": "Viết hàm kiểm tra số nguyên tố bằng Python."}]))</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4 -->
+      <div class="tab-panel" id="t-quota">
+        <div class="card">
+          <h3>Lệnh kiểm tra nhanh danh sách model &amp; số dư Quota</h3>
+          <div class="code-wrap">
+            <div class="code-header">
+              <span>powershell • check_seek_quota.ps1</span>
+              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+<pre>$apiKey = "YOUR_API_KEY_HERE"
+$headers = @{
+  Authorization = "Bearer $apiKey"
+  "Content-Type" = "application/json"
+}
+
+# Kiểm tra danh sách model
+(Invoke-RestMethod -Uri "https://100milionseek.top/v1/models" -Headers $headers).data | Format-Table id, context_length, max_output_tokens, price_label
+
+# Ping nhẹ 1 request để đọc header quota
+$body = '{"model":"deepseek-v4.1-flash-free","messages":[{"role":"user","content":"OK"}],"max_tokens":5}'
+$r = Invoke-WebRequest -Uri "https://100milionseek.top/v1/chat/completions" -Headers $headers -Method Post -Body $body -UseBasicParsing
+Write-Output ("Limit: " + $r.Headers["x-quota-limit"] + " | Used: " + $r.Headers["x-quota-used"] + " | Remaining: " + $r.Headers["x-quota-remaining"] + " | Reset UTC: " + $r.Headers["x-quota-reset"])</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PLAYGROUND AN TOÀN -->
+    <section id="playground">
+      <div class="section-head">
+        <span class="section-num">5</span>
+        <h2>Công cụ Test nhanh trực tiếp trên trình duyệt (Không lưu Key)</h2>
+      </div>
+
+      <div class="card">
+        <p>
+          Nhập API key của bạn vào ô mật khẩu bên dưới để kiểm tra kết nối. Key chỉ tồn tại tạm thời trong bộ nhớ tab trình duyệt hiện tại và không được ghi vào mã nguồn file.
+        </p>
+        <div class="form-grid">
+          <div class="field">
+            <label for="pgKey">API Key (ẩn dạng mật khẩu)</label>
+            <input type="password" id="pgKey" placeholder="Dán API key hms-... vào đây khi test" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="pgModel">Model ID</label>
+            <input type="text" id="pgModel" value="deepseek-v4.1-flash-free" />
+          </div>
+        </div>
+        <div class="field" style="margin-bottom: 1rem;">
+          <label for="pgPrompt">Tin nhắn test</label>
+          <textarea id="pgPrompt" rows="2">Xin chào, hãy trả lời ngắn gọn bằng tiếng Việt xem bạn đang hoạt động bình thường không.</textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn-secondary" onclick="testModels()">Kiểm tra /v1/models</button>
+          <button class="btn-primary" onclick="testChat()">Gửi test /v1/chat/completions</button>
+        </div>
+        <div class="output-box" id="pgOutput">Kết quả kiểm tra sẽ hiển thị tại đây... (Lưu ý: nếu mở file trực tiếp qua file:// mà server chặn CORS trên trình duyệt, hãy dùng script PowerShell ở Mục 4).</div>
+      </div>
+    </section>
+
+    <!-- 6. XỬ LÝ LỖI THƯỜNG GẶP -->
+    <section id="loi-thuong-gap">
+      <div class="section-head">
+        <span class="section-num">6</span>
+        <h2>Bảng mã lỗi thường gặp &amp; Cách xử lý</h2>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>HTTP / Mã lỗi</th>
+              <th>Thông báo từ server</th>
+              <th>Nguyên nhân</th>
+              <th>Cách khắc phục</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="inline">503 upstream_busy</code></td>
+              <td><em>The service is busy right now... retry_after_s: 20</em></td>
+              <td>Hạ tầng gói miễn phí đang quá tải tạm thời.</td>
+              <td>Chờ ~20 giây và thử lại; bật auto-retry trong AI agent hoặc nâng gói trả phí từ $1 tại dashboard.</td>
+            </tr>
+            <tr>
+              <td><code class="inline">404 not_found</code></td>
+              <td><em>Unknown endpoint.</em></td>
+              <td>Gọi nhầm vào <code class="inline">/v1/messages</code> (Anthropic) hoặc <code class="inline">/v1/responses</code>.</td>
+              <td>Dùng đúng <code class="inline">/v1/chat/completions</code> hoặc chạy LiteLLM Proxy làm cầu nối cho Claude Code.</td>
+            </tr>
+            <tr>
+              <td><code class="inline">400 wrong_endpoint</code></td>
+              <td><em>jev-1.13-free is a judge model served only on POST /v1/systemone...</em></td>
+              <td>Chọn nhầm <code class="inline">jev-1.13-free</code> để chat/code trên <code class="inline">/v1/chat/completions</code>.</td>
+              <td>Đổi Model ID sang <code class="inline">deepseek-v4.1-flash-free</code>.</td>
+            </tr>
+            <tr>
+              <td><code class="inline">400 invalid_json</code></td>
+              <td><em>Request body is not valid JSON</em></td>
+              <td>Lỗi escape dấu nháy khi chạy <code class="inline">curl</code> trên PowerShell Windows.</td>
+              <td>Dùng file JSON (<code class="inline">--data-binary "@body.json"</code>) hoặc dùng <code class="inline">Invoke-RestMethod</code> / Python SDK.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      Tài liệu hướng dẫn Endpoint <strong>100milionseek.top</strong> • API key thật đã được lược bỏ để đảm bảo an toàn
+    </footer>
+  </main>
+
+  <script>
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(target).classList.add('active');
+      });
+    });
+
+    // Copy code
+    function copyCode(button) {
+      const code = button.closest('.code-wrap').querySelector('pre').innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        const old = button.innerText;
+        button.innerText = 'Đã copy!';
+        setTimeout(() => (button.innerText = old), 1500);
+      });
+    }
+
+    // Playground helpers
+    function getPgKey() {
+      const key = document.getElementById('pgKey').value.trim();
+      if (!key) {
+        document.getElementById('pgOutput').textContent = 'Vui lòng nhập API key vào ô phía trên trước khi test.';
+        return null;
+      }
+      return key;
+    }
+
+    async function testModels() {
+      const key = getPgKey();
+      if (!key) return;
+      const out = document.getElementById('pgOutput');
+      out.textContent = 'Đang gọi GET https://100milionseek.top/v1/models ...';
+      try {
+        const res = await fetch('https://100milionseek.top/v1/models', {
+          headers: { Authorization: 'Bearer ' + key },
+        });
+        const text = await res.text();
+        out.textContent = `HTTP ${res.status}\n\n${text}`;
+      } catch (err) {
+        out.textContent = 'Lỗi kết nối hoặc bị trình duyệt chặn CORS khi mở từ file://.\nChi tiết: ' + err.message + '\nGợi ý: Dùng script PowerShell ở Mục 4.';
+      }
+    }
+
+    async function testChat() {
+      const key = getPgKey();
+      if (!key) return;
+      const model = document.getElementById('pgModel').value.trim() || 'deepseek-v4.1-flash-free';
+      const prompt = document.getElementById('pgPrompt').value.trim() || 'OK';
+      const out = document.getElementById('pgOutput');
+      out.textContent = `Đang gửi test tới ${model} ...`;
+      try {
+        const res = await fetch('https://100milionseek.top/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            Authorization: 'Bearer ' + key,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model,
+            messages: [{ role: 'user', content: prompt }],
+            max_tokens: 256,
+          }),
+        });
+        const quota = [
+          'x-quota-limit: ' + (res.headers.get('x-quota-limit') || 'N/A (CORS exposed?)'),
+          'x-quota-used: ' + (res.headers.get('x-quota-used') || 'N/A'),
+          'x-quota-remaining: ' + (res.headers.get('x-quota-remaining') || 'N/A'),
+          'x-quota-reset: ' + (res.headers.get('x-quota-reset') || 'N/A'),
+        ].join('\n');
+        const data = await res.text();
+        out.textContent = `HTTP ${res.status}\n${quota}\n\n${data}`;
+      } catch (err) {
+        out.textContent = 'Lỗi kết nối hoặc bị trình duyệt chặn CORS khi mở từ file://.\nChi tiết: ' + err.message + '\nGợi ý: Dùng script PowerShell ở Mục 4.';
+      }
+    }
+  </script>
+</body>
+</html>
