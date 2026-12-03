@@ -1,0 +1,42 @@
+[
+  {
+    "sheet": "snx",
+    "print_area": "A1:AA11705",
+    "rows": 11705,
+    "columns": 27,
+    "merges": 1294,
+    "styled_cells": 44431,
+    "styles": 144,
+    "html_bytes": 5515879
+  },
+  {
+    "sheet": "PXK",
+    "print_area": "A1:X2377",
+    "rows": 2377,
+    "columns": 24,
+    "merges": 2677,
+    "styled_cells": 50107,
+    "styles": 126,
+    "html_bytes": 6167331
+  },
+  {
+    "sheet": "pnk",
+    "print_area": "A1:I2017",
+    "rows": 2017,
+    "columns": 9,
+    "merges": 1355,
+    "styled_cells": 15992,
+    "styles": 288,
+    "html_bytes": 2022806
+  },
+  {
+    "sheet": "BKMH",
+    "print_area": "A1:Y1662",
+    "rows": 1662,
+    "columns": 25,
+    "merges": 2479,
+    "styled_cells": 13434,
+    "styles": 224,
+    "html_bytes": 1689073
+  }
+]
