@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>obra/superpowers — Hướng Dẫn Toàn Tập &amp; Kịch Bản Test Trước / Sau</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --bg-subtle: #eef2f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafd;
+      --border: #dfe6f2;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: rgba(37, 99, 235, 0.1);
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.11);
+      --emerald-border: rgba(5, 150, 105, 0.28);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.09);
+      --rose-border: rgba(225, 29, 72, 0.25);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.11);
+      --violet: #7c3aed;
+      --violet-soft: rgba(124, 58, 237, 0.1);
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --code-bar: #1e293b;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 30px -10px rgba(15, 23, 42, 0.12);
+      --radius: 14px;
+      --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #080c14;
+      --bg-subtle: #0f1623;
+      --surface: #111927;
+      --surface-2: #162033;
+      --border: #233047;
+      --border-strong: #334563;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-hover: #93c5fd;
+      --primary-soft: rgba(96, 165, 250, 0.14);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.13);
+      --emerald-border: rgba(52, 211, 153, 0.28);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.12);
+      --rose-border: rgba(251, 113, 133, 0.28);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.13);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.14);
+      --code-bg: #070b12;
+      --code-text: #e2e8f0;
+      --code-bar: #131c2e;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 14px 36px -12px rgba(0, 0, 0, 0.6);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 15.5px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Top Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--surface) 84%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 15.5px;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+    }
+
+    .nav-links a {
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13.2px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 24px 96px;
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 44px 40px;
+      margin-bottom: 42px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(640px 260px at 85% -10%, rgba(37, 99, 235, 0.14), transparent 70%),
+        radial-gradient(500px 240px at 10% 110%, rgba(124, 58, 237, 0.11), transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(28px, 3.6vw, 40px);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      font-weight: 800;
+      max-width: 820px;
+    }
+
+    .hero p {
+      margin: 0 0 24px;
+      font-size: 16px;
+      color: var(--text-secondary);
+      max-width: 780px;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      transition: all 0.16s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      color: #fff;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+
+    .stat-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .stat-val {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+      white-space: nowrap;
+    }
+
+    .stat-label {
+      font-size: 12.8px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Section Styling */
+    section {
+      margin-bottom: 54px;
+      scroll-margin-top: 76px;
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .sec-kicker {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .sec-head h2 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: -0.02em;
+      font-weight: 800;
+    }
+
+    .sec-desc {
+      margin: 6px 0 0;
+      color: var(--text-secondary);
+      max-width: 760px;
+    }
+
+    /* Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .grid-2 > div:not(.card):not(.pipe-box) {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-code-align {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .card-code-align .code-box {
+      margin-top: auto;
+      margin-bottom: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-code-align .code-box pre {
+      flex: 1;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .card p {
+      margin: 0 0 12px;
+      color: var(--text-secondary);
+      font-size: 14.5px;
+    }
+
+    .card p:last-child { margin-bottom: 0; }
+
+    /* Tags & Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+    }
+
+    .badge-blue { background: var(--primary-soft); color: var(--primary); }
+    .badge-green { background: var(--emerald-soft); color: var(--emerald); }
+    .badge-rose { background: var(--rose-soft); color: var(--rose); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-violet { background: var(--violet-soft); color: var(--violet); }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--bg-subtle);
+      color: var(--primary);
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    /* Code Block + Copy Button */
+    .code-box {
+      background: var(--code-bg);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      margin: 12px 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .grid-2 > div > .code-box {
+      flex: 1;
+      margin: 8px 0 0;
+    }
+
+    .grid-2 > div > .code-box pre {
+      flex: 1;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: var(--code-bar);
+      color: #94a3b8;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .copy-btn.copied {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #fff;
+    }
+
+    pre {
+      margin: 0;
+      padding: 15px 16px;
+      font-family: var(--font-mono);
+      font-size: 13.2px;
+      line-height: 1.6;
+      color: var(--code-text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-x: auto;
+    }
+
+    pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+
+    /* Scenario Tabs (Before vs After Centerpiece) */
+    .scenario-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .scenario-tab {
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13.8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .scenario-tab:hover {
+      border-color: var(--primary);
+      color: var(--text);
+    }
+
+    .scenario-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24);
+    }
+
+    .scenario-panel { display: none; }
+    .scenario-panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .compare-col {
+      border-radius: var(--radius);
+      padding: 20px;
+      border: 1px solid;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .compare-before {
+      background: var(--rose-soft);
+      border-color: var(--rose-border);
+    }
+
+    .compare-after {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+    }
+
+    .compare-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .compare-before .compare-head { color: var(--rose); }
+    .compare-after .compare-head { color: var(--emerald); }
+
+    .sim-log {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      font-size: 13.8px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      flex: 1;
+    }
+
+    .sim-log ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .sim-log li { margin-bottom: 6px; }
+    .sim-log li:last-child { margin-bottom: 0; }
+
+    .takeaway-banner {
+      margin-top: 14px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      font-size: 14.5px;
+      color: var(--text-secondary);
+    }
+
+    .takeaway-banner strong { color: var(--text); }
+
+    /* Interactive 7-Stage Pipeline */
+    .pipeline-nav {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .pipe-step-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 11px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: var(--font-sans);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      min-height: 70px;
+    }
+
+    .pipe-step-btn:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .pipe-step-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+    }
+
+    .pipe-num {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      opacity: 0.75;
+      margin-bottom: 4px;
+    }
+
+    .pipe-name {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .pipe-detail {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pipe-detail.active {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 20px;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .pipe-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 13.8px;
+    }
+
+    .pipe-box-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    /* Install Tabs */
+    .install-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .install-tab {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .install-tab.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .install-panel { display: none; }
+    .install-panel.active { display: block; animation: fadeIn 0.15s ease; }
+
+    /* Interactive Checklist */
+    .progress-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 10px 0 16px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--emerald));
+      transition: width 0.25s ease;
+    }
+
+    .progress-text {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      min-width: 78px;
+      text-align: right;
+    }
+
+    .check-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .check-list label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 14px;
+      transition: border-color 0.15s ease;
+    }
+
+    .check-list label:hover { border-color: var(--primary); }
+
+    .check-list input {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--emerald);
+      flex-shrink: 0;
+    }
+
+    .check-list input:checked + span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* Comparison Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.2px;
+    }
+
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-2);
+      font-weight: 800;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--code-bg);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1060px) {
+      .nav-links { display: none; }
+    }
+
+    @media (max-width: 960px) {
+      .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pipeline-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pipe-detail.active { grid-template-columns: 1fr; }
+      .compare-grid, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .hero { padding: 26px 20px; }
+      .hero-stats { grid-template-columns: 1fr; }
+      .container { padding: 20px 16px 70px; }
+    }
+
+    @media print {
+      .topbar, .copy-btn, .hero-cta, .toast { display: none !important; }
+      body { background: #fff; color: #111; }
+      .card, .hero, .pipe-detail, .table-wrap { box-shadow: none; border-color: #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Topbar -->
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">S</div>
+        <span>obra/superpowers</span>
+      </div>
+
+      <div class="nav-links">
+        <a href="#khai-niem">Khái niệm</a>
+        <a href="#truoc-sau">Trước &amp; Sau</a>
+        <a href="#pipeline">Pipeline 7 bước</a>
+        <a href="#cai-dat">Cài đặt</a>
+        <a href="#kiem-chung">Test 30s</a>
+        <a href="#prompt-bo-sung">Kho Prompt</a>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="themeToggle" type="button" title="Đổi giao diện Sáng/Tối">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Giao diện tối</span>
+        </button>
+        <a class="icon-btn" href="https://github.com/obra/superpowers" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-content">
+        <div class="hero-badge">⚡ Agentic Skills Framework · Jesse Vincent &amp; Prime Radiant</div>
+        <h1>Biến AI Coding Agent thành Kỹ Sư Phần Mềm Có Kỷ Luật</h1>
+        <p>
+          <strong>Superpowers</strong> không phải là một câu prompt trang trí — nó là bộ kỹ năng tự kích hoạt gắn vào Claude Code, Cursor, Codex, OpenCode và Gemini CLI. Nó ngăn AI nhảy cóc vào viết code vội vàng, ép AI đi đủ quy trình: <strong>hỏi chốt spec → cô lập git worktree → lập kế hoạch chi tiết → viết test TDD → review 2 lớp</strong>.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#truoc-sau">Xem Prompt Trước &amp; Sau ↓</a>
+          <a class="btn" href="#khai-niem">Khái niệm &amp; Nguồn gốc</a>
+          <a class="btn" href="#cai-dat">Cài đặt ngay</a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-item">
+            <div class="stat-val">SessionStart</div>
+            <div class="stat-label">Hook tự nạp quy tắc đầu phiên</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-val">7 Giai Đoạn</div>
+            <div class="stat-label">Từ Brainstorm đến Merge PR</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-val">TDD Chuẩn</div>
+            <div class="stat-label">Thấy test FAIL (Red) trước khi code</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-val">5+ Công Cụ</div>
+            <div class="stat-label">Claude Code, Cursor, Codex, OpenCode, Gemini</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 0: KHÁI NIỆM, NGUỒN GỐC & CÔNG DỤNG -->
+    <section id="khai-niem">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">Nền tảng cốt lõi</div>
+          <h2>Superpowers Là Gì? Nguồn Gốc, Lịch Sử &amp; Công Dụng</h2>
+          <p class="sec-desc">
+            Hiểu rõ bản chất của <code>obra/superpowers</code> trước khi cài đặt để biết vì sao nó lại thay đổi cách AI viết code.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:18px;">
+        <div class="card">
+          <div><span class="badge badge-blue" style="margin-bottom:10px;">1. Superpowers là gì?</span></div>
+          <h3>Agentic Skills Framework</h3>
+          <p>
+            Là một <strong>framework mã nguồn mở</strong> cung cấp bộ kỹ năng tự động kích hoạt (composable skills) và phương pháp luận phát triển phần mềm có kỷ luật cho AI coding agent.
+          </p>
+          <p style="margin-top:auto;">
+            Hoạt động qua hook <code>SessionStart</code>, skill tự nạp theo ngữ cảnh và tách subagent thay vì chỉ dùng một file rule tĩnh.
+          </p>
+        </div>
+
+        <div class="card">
+          <div><span class="badge badge-violet" style="margin-bottom:10px;">2. Được ai tạo ra?</span></div>
+          <h3>Jesse Vincent &amp; Prime Radiant</h3>
+          <p>
+            Dự án do <strong>Jesse Vincent</strong> (tài khoản GitHub <code>@obra</code>) khởi xướng và phát triển cùng đội ngũ kỹ sư tại <strong>Prime Radiant</strong>.
+          </p>
+          <p style="margin-top:auto;">
+            Mã nguồn mở lưu trữ công khai tại <a href="https://github.com/obra/superpowers" target="_blank" rel="noopener">github.com/obra/superpowers</a> để cộng đồng cùng đóng góp.
+          </p>
+        </div>
+
+        <div class="card">
+          <div><span class="badge badge-amber" style="margin-bottom:10px;">3. Phát triển ngày nào?</span></div>
+          <h3>Ra mắt tháng 10/2025</h3>
+          <p>
+            <strong>09/10/2025:</strong> Ra mắt lần đầu trên <code>blog.fsck.com</code> (<em>"Superpowers: How I'm using coding agents in October 2025"</em>), trùng dịp Claude Code mở hệ thống plugin.
+          </p>
+          <p style="margin-top:auto;">
+            <strong>12/10/2025:</strong> Phát hành <strong>Superpowers 2.0</strong> thành Git repo độc lập, mở rộng sang Cursor, Codex, OpenCode, Gemini CLI.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <h3 style="margin:0;">4. Công dụng chính của Superpowers là gì?</h3>
+          <span class="badge badge-green">Giải quyết 4 điểm yếu của AI Coding Agent</span>
+        </div>
+        <div class="grid-2">
+          <div class="pipe-box">
+            <div class="pipe-box-title">Chống nhảy cóc &amp; đoán mò yêu cầu</div>
+            <p style="margin:0; color:var(--text-secondary);">Ép AI dừng lại hỏi đáp ngược (<code>brainstorming</code>) để chốt rõ nghiệp vụ và các trường hợp biên trước khi đụng vào mã nguồn.</p>
+          </div>
+          <div class="pipe-box">
+            <div class="pipe-box-title">Chuẩn hóa quy trình kỹ sư thực thụ</div>
+            <p style="margin:0; color:var(--text-secondary);">Đưa AI vào khuôn khổ: Spec → Cô lập <code>git worktree</code> → Plan 2–5 phút/task → TDD (Red-Green-Refactor) → Code Review 2 lớp.</p>
+          </div>
+          <div class="pipe-box">
+            <div class="pipe-box-title">Giữ ổn định trên tác vụ lớn, nhiều file</div>
+            <p style="margin:0; color:var(--text-secondary);">Tách từng task cho subagent ngữ cảnh sạch xử lý, tránh hiện tượng AI "quên quy tắc" hoặc sửa hỏng phần cũ khi hội thoại dài ra.</p>
+          </div>
+          <div class="pipe-box">
+            <div class="pipe-box-title">Dễ tái sử dụng &amp; tùy biến theo team</div>
+            <p style="margin:0; color:var(--text-secondary);">Các skill được đóng gói dạng module độc lập trong thư mục <code>skills/</code>, dễ cài đặt một lệnh và mở rộng thêm quy trình riêng cho nhóm.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: BEFORE VS AFTER SHOWCASE -->
+    <section id="truoc-sau">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">Phần trọng tâm · Trực quan hóa giá trị</div>
+          <h2>Trước &amp; Sau Khi Cài Superpowers: Agent Khác Nhau Thế Nào?</h2>
+          <p class="sec-desc">
+            Chọn từng tình huống bên dưới để lấy <strong>Prompt ví dụ dùng thử</strong> và so sánh trực tiếp phản ứng của Agent trước và sau khi cài đặt Superpowers.
+          </p>
+        </div>
+      </div>
+
+      <div class="scenario-bar" role="tablist">
+        <button class="scenario-tab active" data-scenario="sc-1">1. Xây tính năng mới</button>
+        <button class="scenario-tab" data-scenario="sc-2">2. Sửa Bug khó tái hiện</button>
+        <button class="scenario-tab" data-scenario="sc-3">3. Review &amp; Chốt nhánh PR</button>
+        <button class="scenario-tab" data-scenario="sc-4">4. Tác vụ lớn nhiều module</button>
+      </div>
+
+      <!-- Scenario 1 -->
+      <div id="sc-1" class="scenario-panel active">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <h3 style="margin:0;">Tình huống 1: Giao một tính năng mới có yêu cầu chưa chốt hết edge case</h3>
+            <span class="badge badge-blue">Dùng chung 1 Prompt để đối chứng</span>
+          </div>
+          <p>Copy đúng prompt này để chạy thử một lần <strong>trước khi cài</strong> (trên thư mục test) và chạy lại <strong>sau khi cài</strong> (trên thư mục <code>git init</code> mới):</p>
+          <div class="code-box">
+            <div class="code-header">
+              <span>Prompt ví dụ (Chạy giống nhau cả Trước &amp; Sau khi cài)</span>
+              <button class="copy-btn" data-copy="Hãy xây dựng cho tôi một module TypeScript quản lý mã giảm giá (coupon/discount) cho giỏ hàng, hỗ trợ giảm theo phần trăm và giảm số tiền cố định, có giới hạn số lần dùng và ngày hết hạn.">Copy Prompt</button>
+            </div>
+            <pre><code>Hãy xây dựng cho tôi một module TypeScript quản lý mã giảm giá (coupon/discount) cho giỏ hàng, hỗ trợ giảm theo phần trăm và giảm số tiền cố định, có giới hạn số lần dùng và ngày hết hạn.</code></pre>
+          </div>
+
+          <div class="compare-grid">
+            <div class="compare-col compare-before">
+              <div class="compare-head">
+                <span>🔴 TRƯỚC khi cài Superpowers</span>
+                <span class="badge badge-rose">Code theo cảm tính</span>
+              </div>
+              <div class="sim-log">
+                <strong>Phản hồi thường thấy của Agent:</strong>
+                <ul>
+                  <li><strong>Viết code ngay lập tức</strong> ở lượt trả lời đầu tiên mà không hỏi lại một câu nào.</li>
+                  <li><strong>Tự đoán nghiệp vụ:</strong> tự quyết định làm tròn tiền, không rõ có cho cộng dồn 2 mã không, không hỏi timezone hết hạn theo UTC hay giờ địa phương.</li>
+                  <li><strong>Sửa thẳng trên workspace hiện tại</strong>, không tạo nhánh riêng.</li>
+                  <li><strong>Viết test sau cho có</strong> (hoặc không có test), không chứng minh được từng case fail trước khi pass.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="compare-col compare-after">
+              <div class="compare-head">
+                <span>🟢 SAU khi cài Superpowers</span>
+                <span class="badge badge-green">Brainstorming → Worktree → TDD</span>
+              </div>
+              <div class="sim-log">
+                <strong>Hành vi mới nhờ Superpowers:</strong>
+                <ul>
+                  <li><strong>Dừng lại, chưa code vội:</strong> kích hoạt <code>brainstorming</code> để hỏi làm rõ (giảm tối đa vượt tổng đơn thì xử lý sao? có stack mã không? lưu count ở đâu?).</li>
+                  <li><strong>Xuất tài liệu thiết kế</strong> lưu tại <code>docs/superpowers/specs/</code> để bạn duyệt trước.</li>
+                  <li><strong>Cô lập git worktree</strong> (<code>using-git-worktrees</code>) và kiểm tra test nền đang xanh.</li>
+                  <li><strong>Lập plan từng task 2–5 phút</strong> (<code>writing-plans</code>) rồi triển khai từng bước theo <strong>TDD (Red → Green → Refactor)</strong>.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="takeaway-banner">
+            <strong>Superpowers giúp Agent làm được gì ở đây?</strong> Ngăn chặn triệt để việc AI "tự suy diễn rồi code sai ý bạn", đảm bảo mọi giả định nghiệp vụ được chốt bằng văn bản trước khi tốn công sửa hàng loạt file.
+          </div>
+        </div>
+      </div>
+
+      <!-- Scenario 2 -->
+      <div id="sc-2" class="scenario-panel">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <h3 style="margin:0;">Tình huống 2: Sửa Bug khó tái hiện (Race Condition / Lỗi ngẫu nhiên)</h3>
+            <span class="badge badge-amber">systematic-debugging</span>
+          </div>
+          <p>So sánh cách bạn ra lệnh &amp; cách Agent xử lý khi gặp một bug phức tạp:</p>
+
+          <div class="grid-2">
+            <div>
+              <div class="code-box">
+                <div class="code-header">
+                  <span>Prompt kiểu cũ (TRƯỚC khi cài)</span>
+                  <button class="copy-btn" data-copy="API thanh toán của tôi thỉnh thoảng bị lỗi 500 hoặc trừ tiền 2 lần khi người dùng bấm nhanh. Sửa lỗi này giúp tôi.">Copy Prompt</button>
+                </div>
+                <pre><code>API thanh toán của tôi thỉnh thoảng bị lỗi 500 hoặc trừ tiền 2 lần khi người dùng bấm nhanh. Sửa lỗi này giúp tôi.</code></pre>
+              </div>
+            </div>
+            <div>
+              <div class="code-box">
+                <div class="code-header">
+                  <span>Prompt tối ưu (SAU khi cài Superpowers)</span>
+                  <button class="copy-btn" data-copy="API thanh toán thỉnh thoảng lỗi 500 hoặc trừ tiền 2 lần khi người dùng bấm nhanh. Áp dụng systematic-debugging: điều tra nguyên nhân gốc, viết test tái hiện lỗi (phải fail) trước khi sửa và xác minh lại.">Copy Prompt</button>
+                </div>
+                <pre><code>API thanh toán thỉnh thoảng lỗi 500 hoặc trừ tiền 2 lần khi người dùng bấm nhanh. Áp dụng systematic-debugging: điều tra nguyên nhân gốc, viết test tái hiện lỗi (phải fail) trước khi sửa và xác minh lại.</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="compare-grid">
+            <div class="compare-col compare-before">
+              <div class="compare-head">
+                <span>🔴 TRƯỚC khi cài Superpowers</span>
+                <span class="badge badge-rose">Đoán mò &amp; Vá tạm</span>
+              </div>
+              <div class="sim-log">
+                <ul>
+                  <li>Đọc lướt file rồi đoán: thêm <code>try/catch</code> hoặc thêm một biến cờ tạm thời trong memory.</li>
+                  <li>Thay đổi nhiều chỗ cùng lúc khiến khó biết dòng nào thực sự giải quyết vấn đề.</li>
+                  <li>Không có unit/integration test chứng minh lỗi 2 request song song đã hết hoàn toàn.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="compare-col compare-after">
+              <div class="compare-head">
+                <span>🟢 SAU khi cài Superpowers</span>
+                <span class="badge badge-green">Root-Cause Analysis</span>
+              </div>
+              <div class="sim-log">
+                <ul>
+                  <li>Chạy quy trình 4 pha của <code>systematic-debugging</code>: thu thập bằng chứng, phân tích luồng dữ liệu, đặt giả thuyết tối thiểu.</li>
+                  <li><strong>Bắt buộc viết test case tái hiện lỗi</strong> (chạy 2 request đồng thời) và xác nhận test <strong>FAIL</strong> đúng như bug thật.</li>
+                  <li>Áp dụng 1 bản sửa sạch sẽ (như idempotency key / transaction lock) và chứng minh test chuyển sang <strong>PASS</strong>.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="takeaway-banner">
+            <strong>Superpowers giúp Agent làm được gì ở đây?</strong> Chấm dứt vòng lặp "sửa chỗ này lòi lỗi chỗ kia", buộc AI tìm nguyên nhân gốc và để lại bài test chống tái phát (regression test).
+          </div>
+        </div>
+      </div>
+
+      <!-- Scenario 3 -->
+      <div id="sc-3" class="scenario-panel">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <h3 style="margin:0;">Tình huống 3: Review Code &amp; Chốt Nhánh trước khi Merge / Tạo PR</h3>
+            <span class="badge badge-violet">requesting-code-review &amp; finishing-a-development-branch</span>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <div class="code-box">
+                <div class="code-header">
+                  <span>Prompt kiểu cũ (TRƯỚC khi cài)</span>
+                  <button class="copy-btn" data-copy="Kiểm tra lại code mình vừa viết xem ổn chưa, có lỗi gì không để mình commit nhé.">Copy Prompt</button>
+                </div>
+                <pre><code>Kiểm tra lại code mình vừa viết xem ổn chưa, có lỗi gì không để mình commit nhé.</code></pre>
+              </div>
+            </div>
+            <div>
+              <div class="code-box">
+                <div class="code-header">
+                  <span>Prompt chuẩn (SAU khi cài Superpowers)</span>
+                  <button class="copy-btn" data-copy="Hãy chạy requesting-code-review để đối chiếu diff hiện tại với spec ban đầu, chạy verification-before-completion kiểm tra toàn bộ test suite rồi dùng finishing-a-development-branch đề xuất phương án đóng nhánh.">Copy Prompt</button>
+                </div>
+                <pre><code>Hãy chạy requesting-code-review để đối chiếu diff hiện tại với spec ban đầu, chạy verification-before-completion kiểm tra toàn bộ test suite rồi dùng finishing-a-development-branch đề xuất phương án đóng nhánh.</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="compare-grid">
+            <div class="compare-col compare-before">
+              <div class="compare-head">
+                <span>🔴 TRƯỚC khi cài Superpowers</span>
+                <span class="badge badge-rose">Tự khen "ổn rồi"</span>
+              </div>
+              <div class="sim-log">
+                <ul>
+                  <li>Cùng một agent vừa viết code xong tự review lại chính mình → dễ bỏ qua thiếu sót do thiên kiến trong cùng context.</li>
+                  <li>Nhận xét chung chung kiểu "code sạch, có thể tách hàm nhỏ hơn".</li>
+                  <li>Có thể quên chạy lại toàn bộ test suite trước khi kết thúc.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="compare-col compare-after">
+              <div class="compare-head">
+                <span>🟢 SAU khi cài Superpowers</span>
+                <span class="badge badge-green">Review 2 lớp bằng SHA diff</span>
+              </div>
+              <div class="sim-log">
+                <ul>
+                  <li>Tách <strong>reviewer subagent độc lập</strong> chỉ đọc dải diff <code>BASE_SHA..HEAD_SHA</code>, không bị nhiễu bởi lịch sử chat.</li>
+                  <li>Phân loại rõ vấn đề theo mức độ: <strong>Critical / Important / Minor</strong>, đối chiếu 1-1 với spec ban đầu.</li>
+                  <li><code>finishing-a-development-branch</code> chỉ hiện menu (Merge local / Push tạo PR / Giữ nhánh) sau khi full test suite pass 100%.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="takeaway-banner">
+            <strong>Superpowers giúp Agent làm được gì ở đây?</strong> Tạo ra một "người kiểm duyệt độc lập" khách quan ngay trong quy trình, không bao giờ cho phép báo xong khi test vẫn còn lỗi.
+          </div>
+        </div>
+      </div>
+
+      <!-- Scenario 4 -->
+      <div id="sc-4" class="scenario-panel">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <h3 style="margin:0;">Tình huống 4: Tác vụ lớn nhiều module (Tránh bị "lú" khi context dài)</h3>
+            <span class="badge badge-violet">subagent-driven-development</span>
+          </div>
+
+          <div class="code-box">
+            <div class="code-header">
+              <span>Prompt thử nghiệm cho dự án nhiều phần</span>
+              <button class="copy-btn" data-copy="/superpowers:brainstorm Tôi muốn thêm hệ thống xác thực JWT gồm: đăng ký/đăng nhập, refresh token rotation, middleware phân quyền RBAC và unit test đầy đủ cho API Node.js hiện tại.">Copy Prompt</button>
+            </div>
+            <pre><code>/superpowers:brainstorm Tôi muốn thêm hệ thống xác thực JWT gồm: đăng ký/đăng nhập, refresh token rotation, middleware phân quyền RBAC và unit test đầy đủ cho API Node.js hiện tại.</code></pre>
+          </div>
+
+          <div class="compare-grid">
+            <div class="compare-col compare-before">
+              <div class="compare-head">
+                <span>🔴 TRƯỚC khi cài Superpowers</span>
+                <span class="badge badge-rose">Tràn Context</span>
+              </div>
+              <div class="sim-log">
+                <ul>
+                  <li>Một agent làm tuốt từ đầu đến cuối trong 1 luồng chat phình to.</li>
+                  <li>Làm đến phần RBAC thì bắt đầu quên quy ước đặt tên hoặc làm vỡ logic phần Auth trước đó.</li>
+                  <li>Khó dừng lại kiểm tra giữa chừng nếu chưa hài lòng một phần.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="compare-col compare-after">
+              <div class="compare-head">
+                <span>🟢 SAU khi cài Superpowers</span>
+                <span class="badge badge-green">Chia nhỏ &amp; Subagent sạch</span>
+              </div>
+              <div class="sim-log">
+                <ul>
+                  <li><code>writing-plans</code> chẻ nhỏ thành từng task 2–5 phút với đường dẫn file chính xác.</li>
+                  <li><code>subagent-driven-development</code> giao từng task cho subagent mới (ngữ cảnh sạch, tập trung tối đa).</li>
+                  <li>Mỗi task hoàn thành đều qua kiểm tra tuân thủ spec và chất lượng code trước khi sang task tiếp theo.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="takeaway-banner">
+            <strong>Superpowers giúp Agent làm được gì ở đây?</strong> Giữ chất lượng code đồng đều từ task đầu đến task cuối nhờ cách ly ngữ cảnh qua từng subagent và checkpoint.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: INTERACTIVE 7-STAGE PIPELINE -->
+    <section id="pipeline">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">Kiến trúc quy trình</div>
+          <h2>Pipeline 7 Giai Đoạn Của Superpowers</h2>
+          <p class="sec-desc">Bấm vào từng giai đoạn bên dưới để xem tên skill, đầu ra thực tế và lý do nó tồn tại.</p>
+        </div>
+      </div>
+
+      <div class="pipeline-nav" role="tablist">
+        <button class="pipe-step-btn active" data-pipe="p1"><div class="pipe-num">BƯỚC 01</div><div class="pipe-name">Brainstorm &amp; Spec</div></button>
+        <button class="pipe-step-btn" data-pipe="p2"><div class="pipe-num">BƯỚC 02</div><div class="pipe-name">Git Worktree</div></button>
+        <button class="pipe-step-btn" data-pipe="p3"><div class="pipe-num">BƯỚC 03</div><div class="pipe-name">Lập Plan chi tiết</div></button>
+        <button class="pipe-step-btn" data-pipe="p4"><div class="pipe-num">BƯỚC 04</div><div class="pipe-name">Giao Subagent</div></button>
+        <button class="pipe-step-btn" data-pipe="p5"><div class="pipe-num">BƯỚC 05</div><div class="pipe-name">Code theo TDD</div></button>
+        <button class="pipe-step-btn" data-pipe="p6"><div class="pipe-num">BƯỚC 06</div><div class="pipe-name">Review &amp; Debug</div></button>
+        <button class="pipe-step-btn" data-pipe="p7"><div class="pipe-num">BƯỚC 07</div><div class="pipe-name">Xác minh &amp; Merge</div></button>
+      </div>
+
+      <div id="p1" class="pipe-detail active">
+        <div>
+          <span class="badge badge-blue">superpowers:brainstorming</span>
+          <h3 style="margin:10px 0 8px;">01. Hỏi đáp Socratic &amp; Chốt Spec</h3>
+          <p style="color:var(--text-secondary);">Trước khi viết bất kỳ dòng code nào cho tính năng mới, skill này ép Agent đặt các câu hỏi làm rõ mục tiêu, ràng buộc kỹ thuật và edge case, tóm tắt lại để xác nhận đồng thuận rồi mới lưu tài liệu thiết kế.</p>
+        </div>
+        <div class="pipe-box">
+          <div class="pipe-box-title">Đầu ra &amp; Lệnh gọi</div>
+          <p style="margin:0 0 8px;">File spec lưu tại: <code>docs/superpowers/specs/</code></p>
+          <p style="margin:0;">Gọi trực tiếp: <code>/superpowers:brainstorm</code></p>
+        </div>
+      </div>
+
+      <div id="p2" class="pipe-detail">
+        <div>
+          <span class="badge badge-blue">using-git-worktrees</span>
+          <h3 style="margin:10px 0 8px;">02. Cô lập môi trường bằng Git Worktree</h3>
+          <p style="color:var(--text-secondary);">Tạo thư mục làm việc và nhánh tách biệt hoàn toàn với nhánh chính của bạn. Đồng thời chạy kiểm tra bộ test nền hiện có để chắc chắn môi trường gốc đang xanh (không có lỗi sẵn từ trước).</p>
+        </div>
+        <div class="pipe-box">
+          <div class="pipe-box-title">Lợi ích chính</div>
+          <p style="margin:0;">An toàn tuyệt đối cho working tree chính; dễ hủy bỏ hoặc chuyển nhánh bất cứ lúc nào.</p>
+        </div>
+      </div>
+
+      <div id="p3" class="pipe-detail">
+        <div>
+          <span class="badge badge-blue">writing-plans</span>
+          <h3 style="margin:10px 0 8px;">03. Bóc tách thành Roadmap 2–5 phút/task</h3>
+          <p style="color:var(--text-secondary);">Chuyển hóa bản thiết kế đã duyệt thành kế hoạch kỹ thuật chi tiết từng bước nhỏ, ghi rõ đường dẫn file cần tạo/sửa, phạm vi thay đổi và câu lệnh test xác minh cho từng task.</p>
+        </div>
+        <div class="pipe-box">
+          <div class="pipe-box-title">Đầu ra</div>
+          <p style="margin:0;"><code>docs/superpowers/plans/YYYY-MM-DD-&lt;feature-name&gt;.md</code></p>
+        </div>
+      </div>
+
+      <div id="p4" class="pipe-detail">
+        <div>
+          <span class="badge badge-violet">subagent-driven-development · executing-plans</span>
+          <h3 style="margin:10px 0 8px;">04. Thực thi từng task bằng Subagent</h3>
+          <p style="color:var(--text-secondary);">Thay vì nhồi mọi thứ vào một hội thoại dài, Agent điều phối các subagent mới xử lý từng task độc lập theo checkpoint để giữ ngữ cảnh luôn gọn và chính xác.</p>
+        </div>
+        <div class="pipe-box">
+          <div class="pipe-box-title">Kiểm soát chất lượng</div>
+          <p style="margin:0;">Mỗi task xong đều có bước kiểm tra đối chiếu với spec trước khi đi tiếp.</p>
+        </div>
+      </div>
+
+      <div id="p5" class="pipe-detail">
+        <div>
+          <span class="badge badge-green">test-driven-development</span>
+          <h3 style="margin:10px 0 8px;">05. Chu kỳ RED → GREEN → REFACTOR nghiêm ngặt</h3>
+          <p style="color:var(--text-secondary);">Ép Agent phải viết test case trước và chạy thấy FAIL (RED), sau đó viết lượng code tối thiểu để test PASS (GREEN), cuối cùng mới dọn dẹp và tối ưu cấu trúc (REFACTOR).</p>
+        </div>
+        <div class="pipe-box">
+          <div class="pipe-box-title">Nguyên tắc vàng</div>
+          <p style="margin:0;">Không tin tưởng test nào chưa từng chứng kiến nó fail đúng lý do.</p>
+        </div>
+      </div>
+
+      <div id="p6" class="pipe-detail">
+        <div>
+          <span class="badge badge-amber">requesting-code-review · systematic-debugging</span>
+          <h3 style="margin:10px 0 8px;">06. Review 2 lớp &amp; Debug nguyên nhân gốc</h3>
+          <p style="color:var(--text-secondary);">Reviewer subagent đánh giá diff theo dải commit <code>BASE_SHA..HEAD_SHA</code> trên 2 tiêu chí (đúng spec và chất lượng code), phân loại lỗi Critical/Important/Minor. Nếu có bug, <code>systematic-debugging</code> buộc điều tra root cause trước khi sửa.</p>
+        </div>
+        <div class="pipe-box">
+          <div class="pipe-box-title">Phạm vi review</div>
+          <p style="margin:0;">Đọc diff chuẩn theo <code>BASE_SHA..HEAD_SHA</code>, không bị nhiễu bởi chat cũ.</p>
+        </div>
+      </div>
+
+      <div id="p7" class="pipe-detail">
+        <div>
+          <span class="badge badge-green">verification-before-completion · finishing-a-development-branch</span>
+          <h3 style="margin:10px 0 8px;">07. Kiểm chứng cuối &amp; Đóng nhánh</h3>
+          <p style="color:var(--text-secondary);">Chạy kiểm tra toàn bộ test suite lần cuối để chắc chắn không có hồi quy (regression), xác định base branch và đưa ra lựa chọn gọn gàng: Merge local, Push tạo PR hoặc giữ nguyên nhánh.</p>
+        </div>
+        <div class="pipe-box">
+          <div class="pipe-box-title">Điều kiện bắt buộc</div>
+          <p style="margin:0;">Chỉ hiển thị menu đóng nhánh khi toàn bộ test suite đã pass 100%.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: INSTALLATION -->
+    <section id="cai-dat">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">Hướng dẫn cài đặt</div>
+          <h2>Cài Đặt Nhanh Theo Công Cụ AI Bạn Đang Dùng</h2>
+          <p class="sec-desc">Sau khi cài xong, nhớ mở một phiên (session) mới để hook <code>SessionStart</code> được nạp vào hệ thống.</p>
+        </div>
+      </div>
+
+      <div class="install-tabs" role="tablist">
+        <button class="install-tab active" data-install="in-claude">Claude Code</button>
+        <button class="install-tab" data-install="in-cursor">Cursor</button>
+        <button class="install-tab" data-install="in-codex">Codex CLI / App</button>
+        <button class="install-tab" data-install="in-opencode">OpenCode</button>
+        <button class="install-tab" data-install="in-gemini">Gemini CLI</button>
+      </div>
+
+      <div id="in-claude" class="install-panel active card">
+        <h3>Claude Code (Native Plugin Marketplace)</h3>
+        <p>Chạy trực tiếp trong giao diện chat của Claude Code theo một trong các cách sau:</p>
+        <div class="code-box">
+          <div class="code-header"><span>Cách 1: Marketplace chính thức của Anthropic</span><button class="copy-btn" data-copy="/plugin install superpowers@claude-plugins-official">Copy</button></div>
+          <pre><code>/plugin install superpowers@claude-plugins-official</code></pre>
+        </div>
+        <div class="code-box">
+          <div class="code-header"><span>Cách 2: Marketplace của tác giả (obra/superpowers-marketplace)</span><button class="copy-btn" data-copy="/plugin marketplace add obra/superpowers-marketplace
+/plugin install superpowers@superpowers-marketplace">Copy</button></div>
+          <pre><code>/plugin marketplace add obra/superpowers-marketplace
+/plugin install superpowers@superpowers-marketplace</code></pre>
+        </div>
+        <div class="code-box">
+          <div class="code-header"><span>Cách 3: Cài skill qua CLI ngoài terminal</span><button class="copy-btn" data-copy="npx skills add obra/superpowers -a claude-code">Copy</button></div>
+          <pre><code>npx skills add obra/superpowers -a claude-code</code></pre>
+        </div>
+      </div>
+
+      <div id="in-cursor" class="install-panel card">
+        <h3>Cursor Agent</h3>
+        <p>Gõ trực tiếp lệnh bên dưới vào khung chat của Cursor Agent (hoặc tìm <code>superpowers</code> trong Plugin Marketplace):</p>
+        <div class="code-box">
+          <div class="code-header"><span>Cursor Agent Chat</span><button class="copy-btn" data-copy="/add-plugin superpowers">Copy</button></div>
+          <pre><code>/add-plugin superpowers</code></pre>
+        </div>
+      </div>
+
+      <div id="in-codex" class="install-panel card">
+        <h3>Codex CLI / App</h3>
+        <p>Mở giao diện plugin bằng lệnh <code>/plugins</code>, tìm <code>superpowers</code> và chọn <strong>Install Plugin</strong>, hoặc dùng CLI / prompt bên dưới:</p>
+        <div class="code-box">
+          <div class="code-header"><span>Terminal CLI</span><button class="copy-btn" data-copy="npx skills add obra/superpowers -a codex">Copy</button></div>
+          <pre><code>npx skills add obra/superpowers -a codex</code></pre>
+        </div>
+        <div class="code-box">
+          <div class="code-header"><span>Hoặc gửi Prompt cho Codex tự cài</span><button class="copy-btn" data-copy="Fetch and follow instructions from https://raw.githubusercontent.com/obra/superpowers/refs/heads/main/.codex/INSTALL.md">Copy</button></div>
+          <pre><code>Fetch and follow instructions from https://raw.githubusercontent.com/obra/superpowers/refs/heads/main/.codex/INSTALL.md</code></pre>
+        </div>
+      </div>
+
+      <div id="in-opencode" class="install-panel card">
+        <h3>OpenCode</h3>
+        <p>OpenCode quản lý plugin qua cấu hình <code>opencode.json</code>. Hãy gửi prompt dưới đây để OpenCode tự tải và làm theo hướng dẫn cài đặt chính thức:</p>
+        <div class="code-box">
+          <div class="code-header"><span>Prompt cho OpenCode</span><button class="copy-btn" data-copy="Fetch and follow instructions from https://raw.githubusercontent.com/obra/superpowers/refs/heads/main/.opencode/INSTALL.md">Copy</button></div>
+          <pre><code>Fetch and follow instructions from https://raw.githubusercontent.com/obra/superpowers/refs/heads/main/.opencode/INSTALL.md</code></pre>
+        </div>
+      </div>
+
+      <div id="in-gemini" class="install-panel card">
+        <h3>Gemini CLI</h3>
+        <p>Cài đặt như một Gemini CLI extension trực tiếp trong terminal:</p>
+        <div class="code-box">
+          <div class="code-header"><span>Cài mới</span><button class="copy-btn" data-copy="gemini extensions install https://github.com/obra/superpowers">Copy</button></div>
+          <pre><code>gemini extensions install https://github.com/obra/superpowers</code></pre>
+        </div>
+        <div class="code-box">
+          <div class="code-header"><span>Cập nhật khi có bản mới</span><button class="copy-btn" data-copy="gemini extensions update superpowers">Copy</button></div>
+          <pre><code>gemini extensions update superpowers</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: SMOKE TEST & CHECKLIST -->
+    <section id="kiem-chung">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">Kiểm thử nhanh</div>
+          <h2>Bài Test 30 Giây Sau Khi Cài &amp; Checklist Đánh Giá</h2>
+          <p class="sec-desc">Chạy prompt kiểm tra này ngay trong phiên làm việc mới để xác nhận Superpowers đã hoạt động đúng.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Bước 1: Chuẩn bị môi trường Git sạch để test</h3>
+          <p>Lưu ý: Skill <code>using-git-worktrees</code> cần thư mục đã khởi tạo Git và có ít nhất 1 commit ban đầu.</p>
+          <div class="code-box">
+            <div class="code-header"><span>Terminal (tạo sandbox test)</span><button class="copy-btn" data-copy="mkdir test-superpowers && cd test-superpowers && git init && git commit --allow-empty -m &quot;init&quot;">Copy</button></div>
+            <pre><code>mkdir test-superpowers && cd test-superpowers && git init && git commit --allow-empty -m "init"</code></pre>
+          </div>
+
+          <h3 style="margin-top:16px;">Bước 2: Prompt Smoke Test nhận diện</h3>
+          <div class="code-box">
+            <div class="code-header"><span>Dán vào phiên mới sau khi cài</span><button class="copy-btn" data-copy="Kiểm tra giúp tôi xem bạn đã nạp bộ skill Superpowers chưa? Hãy liệt kê các skill bạn nhìn thấy và mô tả ngắn quy trình bạn sẽ áp dụng khi tôi giao một tính năng mới.">Copy</button></div>
+            <pre><code>Kiểm tra giúp tôi xem bạn đã nạp bộ skill Superpowers chưa? Hãy liệt kê các skill bạn nhìn thấy và mô tả ngắn quy trình bạn sẽ áp dụng khi tôi giao một tính năng mới.</code></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <h3 style="margin:0;">Checklist kiểm chứng kết quả</h3>
+            <span class="badge badge-green">Tương tác</span>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-track"><div class="progress-fill" id="checkFill"></div></div>
+            <div class="progress-text" id="checkText">0 / 5 đạt</div>
+          </div>
+
+          <ul class="check-list" id="verifyChecklist">
+            <li><label><input type="checkbox" /><span><strong>Hook đầu phiên hoạt động:</strong> Agent nhận diện được <code>using-superpowers</code> và các skill đi kèm.</span></label></li>
+            <li><label><input type="checkbox" /><span><strong>Không code vội:</strong> Khi nhận prompt tính năng ở Tình huống 1, Agent dừng lại hỏi làm rõ spec qua <code>brainstorming</code>.</span></label></li>
+            <li><label><input type="checkbox" /><span><strong>Tạo Spec &amp; Plan:</strong> Agent xuất tài liệu tại <code>docs/superpowers/specs/</code> và <code>docs/superpowers/plans/</code>.</span></label></li>
+            <li><label><input type="checkbox" /><span><strong>Cô lập Worktree:</strong> Agent dùng hoặc đề xuất <code>using-git-worktrees</code> trước khi sửa mã nguồn.</span></label></li>
+            <li><label><input type="checkbox" /><span><strong>Chuẩn TDD:</strong> Viết test FAIL (Red) trước, rồi mới viết code PASS (Green) và chạy kiểm chứng cuối.</span></label></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: PROMPT CHEAT SHEET & CAVEATS -->
+    <section id="prompt-bo-sung">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">Áp dụng thực tế</div>
+          <h2>Kho Prompt Điều Hướng &amp; Bảng Tổng Kết</h2>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div class="card card-code-align">
+          <h3>Khi cần ép chạy đúng TDD cho logic quan trọng</h3>
+          <p>Dùng cho bài toán tính giá, thuế, phân quyền hoặc state machine cần độ chính xác tuyệt đối:</p>
+          <div class="code-box">
+            <div class="code-header"><span>Prompt TDD</span><button class="copy-btn" data-copy="Triển khai hàm tính phí vận chuyển theo khoảng cách và khối lượng bằng quy trình test-driven-development nghiêm ngặt. Chạy test để báo kết quả FAIL (Red) cho tôi thấy trước khi viết code xử lý.">Copy</button></div>
+            <pre><code>Triển khai hàm tính phí vận chuyển theo khoảng cách và khối lượng bằng quy trình test-driven-development nghiêm ngặt. Chạy test để báo kết quả FAIL (Red) cho tôi thấy trước khi viết code xử lý.</code></pre>
+          </div>
+        </div>
+
+        <div class="card card-code-align">
+          <h3>Khi chỉ sửa nhỏ (Không cần quy trình dài)</h3>
+          <p>Superpowers rất kỹ, nên với việc sửa 1 dòng CSS/typo bạn nên dặn trước để tiết kiệm thời gian và token:</p>
+          <div class="code-box">
+            <div class="code-header"><span>Prompt sửa nhanh</span><button class="copy-btn" data-copy="Đây là sửa nhỏ 1 dòng (đổi text nút bấm / chỉnh CSS), không cần brainstorm hay tạo git worktree. Hãy sửa trực tiếp và chạy kiểm tra lại giúp tôi.">Copy</button></div>
+            <pre><code>Đây là sửa nhỏ 1 dòng (đổi text nút bấm / chỉnh CSS), không cần brainstorm hay tạo git worktree. Hãy sửa trực tiếp và chạy kiểm tra lại giúp tôi.</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Khía cạnh</th>
+              <th>Chưa cài Superpowers</th>
+              <th>Sau khi cài Superpowers</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Xử lý yêu cầu mơ hồ</strong></td>
+              <td>Tự suy đoán rồi code ngay, dễ lệch ý.</td>
+              <td>Kích hoạt <code>brainstorming</code> hỏi ngược lại và chốt spec bằng file.</td>
+            </tr>
+            <tr>
+              <td><strong>An toàn mã nguồn</strong></td>
+              <td>Sửa thẳng vào working tree hiện tại.</td>
+              <td>Tạo <code>git worktree</code> riêng và check test nền xanh trước khi làm.</td>
+            </tr>
+            <tr>
+              <td><strong>Chiến lược kiểm thử</strong></td>
+              <td>Thường viết test sau cùng hoặc bỏ qua edge case.</td>
+              <td>Ép TDD Red-Green-Refactor &amp; kiểm tra toàn bộ trước khi báo xong.</td>
+            </tr>
+            <tr>
+              <td><strong>Kiểm soát tác vụ dài</strong></td>
+              <td>Dễ quên ràng buộc khi context hội thoại phình to.</td>
+              <td>Chẻ nhỏ plan 2–5 phút/task và giao cho từng subagent ngữ cảnh sạch.</td>
+            </tr>
+            <tr>
+              <td><strong>Chi phí thời gian &amp; token</strong></td>
+              <td>Nhanh với việc nhỏ, rủi ro cao với tính năng lớn.</td>
+              <td>Tốn nhiều lượt trao đổi và token hơn, đổi lại độ tin cậy rất cao.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Đã copy vào clipboard!</div>
+
+  <script>
+    // Theme toggle with persistence
+    const root = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeLabel = document.getElementById('themeLabel');
+
+    function applyTheme(theme) {
+      root.setAttribute('data-theme', theme);
+      if (theme === 'dark') {
+        themeIcon.textContent = '☀️';
+        themeLabel.textContent = 'Giao diện sáng';
+      } else {
+        themeIcon.textContent = '🌙';
+        themeLabel.textContent = 'Giao diện tối';
+      }
+      localStorage.setItem('sp-guide-theme', theme);
+    }
+
+    const savedTheme = localStorage.getItem('sp-guide-theme');
+    if (savedTheme === 'dark' || savedTheme === 'light') {
+      applyTheme(savedTheme);
+    }
+
+    themeToggle.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+    });
+
+    // Toast & Copy buttons
+    const toast = document.getElementById('toast');
+    let toastTimer;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const text = btn.getAttribute('data-copy');
+        try {
+          await navigator.clipboard.writeText(text);
+          const orig = btn.textContent;
+          btn.textContent = 'Đã copy ✓';
+          btn.classList.add('copied');
+          showToast('Đã copy vào clipboard!');
+          setTimeout(() => {
+            btn.textContent = orig;
+            btn.classList.remove('copied');
+          }, 1600);
+        } catch {
+          showToast('Không thể copy tự động, vui lòng bôi đen thủ công.');
+        }
+      });
+    });
+
+    // Helper for tab groups
+    function bindTabs(btnSelector, panelSelector, dataAttr) {
+      const btns = document.querySelectorAll(btnSelector);
+      const panels = document.querySelectorAll(panelSelector);
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute(dataAttr);
+          btns.forEach((b) => b.classList.remove('active'));
+          panels.forEach((p) => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById(targetId)?.classList.add('active');
+        });
+      });
+    }
+
+    bindTabs('.scenario-tab', '.scenario-panel', 'data-scenario');
+    bindTabs('.pipe-step-btn', '.pipe-detail', 'data-pipe');
+    bindTabs('.install-tab', '.install-panel', 'data-install');
+
+    // Interactive checklist progress
+    const checkInputs = document.querySelectorAll('#verifyChecklist input[type="checkbox"]');
+    const checkFill = document.getElementById('checkFill');
+    const checkText = document.getElementById('checkText');
+
+    function updateProgress() {
+      const total = checkInputs.length;
+      const done = Array.from(checkInputs).filter((i) => i.checked).length;
+      checkFill.style.width = `${(done / total) * 100}%`;
+      checkText.textContent = `${done} / ${total} đạt`;
+    }
+
+    checkInputs.forEach((input) => input.addEventListener('change', updateProgress));
+
+    // Active top nav on scroll
+    const navLinks = document.querySelectorAll('.nav-links a');
+    const sections = Array.from(navLinks).map((a) => document.querySelector(a.getAttribute('href')));
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY + 130;
+      let activeHref = '';
+      sections.forEach((sec) => {
+        if (sec && sec.offsetTop <= y) activeHref = '#' + sec.id;
+      });
+      navLinks.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === activeHref));
+    }, { passive: true });
+  </script>
+</body>
+</html>
