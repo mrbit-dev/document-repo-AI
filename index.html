@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f1e8">
+    <title>Sổ theo dõi nhập xuất tồn</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="app-header no-print">
+      <div>
+        <p class="eyebrow">TRUNG ĐOÀN 12 · TIỂU ĐOÀN 6</p>
+        <h1>Sổ theo dõi nhập xuất tồn</h1>
+      </div>
+      <div class="header-actions">
+        <button class="button button-light" id="backup-button" type="button">Sao lưu dữ liệu</button>
+        <button class="button button-light" id="restore-button" type="button">Khôi phục</button>
+        <button class="button button-primary" id="print-button" type="button">In biểu mẫu</button>
+        <input id="restore-file" type="file" accept=".json,application/json" hidden>
+      </div>
+    </header>
+
+    <nav class="tabs no-print" aria-label="Các biểu mẫu">
+      <button class="tab active" type="button" data-view="snx">snx <span>Sổ nhập xuất</span></button>
+      <button class="tab" type="button" data-view="pxk">PXK <span>Phiếu xuất kho</span></button>
+      <button class="tab" type="button" data-view="pnk">pnk <span>Phiếu nhập kho</span></button>
+      <button class="tab" type="button" data-view="bkmh">BKMH <span>Bảng kê mua hàng</span></button>
+    </nav>
+
+    <main>
+      <section id="view-snx" class="view active" aria-labelledby="snx-title">
+        <div class="screen-toolbar no-print">
+          <div>
+            <p class="eyebrow">SỔ CHI TIẾT VẬT TƯ</p>
+            <h2 id="snx-title">snx · Sổ nhập xuất</h2>
+          </div>
+          <label class="inline-field">Ngày xem
+            <input id="ledger-date" type="date">
+          </label>
+          <a class="button button-outline" href="templates/snx.html" target="_blank" rel="noopener">Mẫu workbook (trống)</a>
+          <button class="button button-outline" id="ledger-refresh" type="button">Cập nhật sổ</button>
+          <button class="button button-outline" id="ledger-csv" type="button">Xuất CSV</button>
+        </div>
+        <section class="workbook-sheet-panel no-print">
+          <div class="workbook-sheet-heading"><strong>Mẫu bảng snx theo workbook</strong><span>Bản trắng để giữ nguyên cấu trúc gốc.</span></div>
+          <iframe class="workbook-sheet-frame" src="templates/snx.html" loading="lazy" title="Mẫu bảng snx gốc"></iframe>
+        </section>
+        <article class="paper paper-snx">
+          <div class="form-heading">
+            <div class="organization"><strong>TRUNG ĐOÀN 12</strong><br>TIỂU ĐOÀN 6</div>
+            <div class="form-title"><h2>SỔ NHẬP XUẤT TỒN</h2><p id="ledger-print-date"></p></div>
+            <div class="form-code">Mẫu sổ kho</div>
+          </div>
+          <div class="ledger-wrap">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th rowspan="2">TT</th>
+                  <th rowspan="2">Tên LTTP-Chất đốt</th>
+                  <th rowspan="2">ĐVT</th>
+                  <th rowspan="2">Đơn giá</th>
+                  <th colspan="2">Ngày trước chuyển qua</th>
+                  <th colspan="5">Nhập trong ngày</th>
+                  <th colspan="2">Cộng nhập</th>
+                  <th colspan="2">Xuất ăn trong ngày</th>
+                  <th colspan="2">Xuất khác</th>
+                  <th colspan="2">Cộng xuất</th>
+                  <th colspan="8">Tài chính công khai</th>
+                </tr>
+                <tr>
+                  <th>Số lượng</th><th>Thành tiền</th>
+                  <th>Trên cấp</th><th>Mua ngoài</th><th>Nguồn khác</th><th>Tăng gia</th><th>Thành tiền</th>
+                  <th>Số lượng</th><th>Thành tiền</th>
+                  <th>Số lượng</th><th>Thành tiền</th>
+                  <th>Số lượng</th><th>Thành tiền</th>
+                  <th>Số lượng</th><th>Thành tiền</th>
+                  <th>Ngày</th><th>Mức</th><th>Sáng</th><th>ĐVT</th>
+                  <th>Trưa</th><th>ĐVT</th><th>Chiều</th><th>Cộng</th>
+                </tr>
+              </thead>
+              <tbody id="ledger-rows"></tbody>
+              <tfoot id="ledger-totals"></tfoot>
+            </table>
+          </div>
+          <div class="signature-row">
+            <span>Người lập sổ</span><span>Thủ kho</span><span>Chỉ huy đơn vị</span>
+          </div>
+        </article>
+        <section class="stock-summary no-print">
+          <h3>Tồn kho cuối ngày</h3>
+          <div class="table-scroll"><table class="data-table">
+            <thead><tr><th>Mặt hàng</th><th>ĐVT</th><th>Số lượng tồn</th><th>Thành tiền</th></tr></thead>
+            <tbody id="closing-stock-rows"></tbody>
+          </table></div>
+        </section>
+        <p class="screen-note no-print">Số tồn được tính từ các phiếu đã nhập trong ứng dụng; chưa bao gồm số dư đầu kỳ từ workbook.</p>
+      </section>
+
+      <section id="view-pxk" class="view" aria-labelledby="pxk-title">
+        <div class="screen-toolbar no-print">
+          <div><p class="eyebrow">MẪU 26: PNX-TMKH/QN25</p><h2 id="pxk-title">PXK · Phiếu xuất kho</h2></div>
+          <a class="button button-outline" href="templates/PXK.html" target="_blank" rel="noopener">Mẫu workbook (trống)</a>
+          <button class="button button-outline" id="save-issues" type="button">Lưu 3 phiếu</button>
+        </div>
+        <section class="workbook-sheet-panel no-print">
+          <div class="workbook-sheet-heading"><strong>Mẫu bảng PXK theo workbook</strong><span>Ba phiếu đặt song song, không thay đổi cấu trúc.</span></div>
+          <iframe class="workbook-sheet-frame" src="templates/PXK.html" loading="lazy" title="Mẫu bảng PXK gốc"></iframe>
+        </section>
+        <form id="issue-form" class="no-print">
+          <div class="issue-deck">
+            <article class="issue-card" data-meal="Sáng">
+              <div class="voucher-heading"><strong>TRUNG ĐOÀN 12</strong><b>PHIẾU XUẤT KHO</b><small>Mẫu 26: PNX-TMKH/QN25</small></div>
+              <div class="voucher-meta">
+                <label>Số phiếu<input name="voucherNo" autocomplete="off"></label>
+                <label>Ngày<input name="date" type="date"></label>
+                <label>Người nhận<input name="recipient" value="H1 Nguyễn Trọng Khiết"></label>
+                <label>Đơn vị<input name="unit" value="Trung đội phục vụ"></label>
+                <label>Lý do<input name="reason" value="Xuất ăn bữa sáng"></label>
+                <label>Tổng quân số<input name="troopCount" inputmode="numeric"></label>
+                <label>Nhận tại kho<input name="warehouse" value="LTTP Tiểu đoàn 6"></label>
+                <label>Loại xuất<select name="purpose"><option value="meal">Xuất ăn</option><option value="other">Xuất khác</option></select></label>
+              </div>
+              <div class="line-toolbar"><span>Phiếu bữa sáng</span><button class="text-button no-print" type="button" data-add-line>+ Thêm dòng</button></div>
+              <div class="table-scroll"><table class="entry-table issue-entry-table"><thead><tr><th>TT</th><th>Tên, qui cách vật tư, sản phẩm</th><th>ĐVT</th><th>Phải xuất</th><th>Thực xuất</th><th>Đơn giá</th><th>Thành tiền</th><th>Ghi chú</th><th class="no-print"></th></tr></thead><tbody data-line-set="issue"></tbody></table></div>
+            </article>
+            <article class="issue-card" data-meal="Trưa">
+              <div class="voucher-heading"><strong>TRUNG ĐOÀN 12</strong><b>PHIẾU XUẤT KHO</b><small>Mẫu 26: PNX-TMKH/QN25</small></div>
+              <div class="voucher-meta">
+                <label>Số phiếu<input name="voucherNo" autocomplete="off"></label>
+                <label>Ngày<input name="date" type="date"></label>
+                <label>Người nhận<input name="recipient" value="H1 Nguyễn Trọng Khiết"></label>
+                <label>Đơn vị<input name="unit" value="Trung đội phục vụ"></label>
+                <label>Lý do<input name="reason" value="Xuất ăn bữa trưa"></label>
+                <label>Tổng quân số<input name="troopCount" inputmode="numeric"></label>
+                <label>Nhận tại kho<input name="warehouse" value="LTTP Tiểu đoàn 6"></label>
+                <label>Loại xuất<select name="purpose"><option value="meal">Xuất ăn</option><option value="other">Xuất khác</option></select></label>
+              </div>
+              <div class="line-toolbar"><span>Phiếu bữa trưa</span><button class="text-button no-print" type="button" data-add-line>+ Thêm dòng</button></div>
+              <div class="table-scroll"><table class="entry-table issue-entry-table"><thead><tr><th>TT</th><th>Tên, qui cách vật tư, sản phẩm</th><th>ĐVT</th><th>Phải xuất</th><th>Thực xuất</th><th>Đơn giá</th><th>Thành tiền</th><th>Ghi chú</th><th class="no-print"></th></tr></thead><tbody data-line-set="issue"></tbody></table></div>
+            </article>
+            <article class="issue-card" data-meal="Chiều">
+              <div class="voucher-heading"><strong>TRUNG ĐOÀN 12</strong><b>PHIẾU XUẤT KHO</b><small>Mẫu 26: PNX-TMKH/QN25</small></div>
+              <div class="voucher-meta">
+                <label>Số phiếu<input name="voucherNo" autocomplete="off"></label>
+                <label>Ngày<input name="date" type="date"></label>
+                <label>Người nhận<input name="recipient" value="H1 Nguyễn Trọng Khiết"></label>
+                <label>Đơn vị<input name="unit" value="Trung đội phục vụ"></label>
+                <label>Lý do<input name="reason" value="Xuất ăn bữa chiều"></label>
+                <label>Tổng quân số<input name="troopCount" inputmode="numeric"></label>
+                <label>Nhận tại kho<input name="warehouse" value="LTTP Tiểu đoàn 6"></label>
+                <label>Loại xuất<select name="purpose"><option value="meal">Xuất ăn</option><option value="other">Xuất khác</option></select></label>
+              </div>
+              <div class="line-toolbar"><span>Phiếu bữa chiều</span><button class="text-button no-print" type="button" data-add-line>+ Thêm dòng</button></div>
+              <div class="table-scroll"><table class="entry-table issue-entry-table"><thead><tr><th>TT</th><th>Tên, qui cách vật tư, sản phẩm</th><th>ĐVT</th><th>Phải xuất</th><th>Thực xuất</th><th>Đơn giá</th><th>Thành tiền</th><th>Ghi chú</th><th class="no-print"></th></tr></thead><tbody data-line-set="issue"></tbody></table></div>
+            </article>
+          </div>
+        </form>
+        <div class="paper paper-pxk print-only">
+          <div class="pxk-print-deck" id="pxk-print-deck"></div>
+        </div>
+        <section class="saved-records no-print">
+          <h3>Phiếu xuất đã lưu</h3>
+          <div class="table-scroll"><table class="data-table"><thead><tr><th>Ngày</th><th>Số phiếu</th><th>Bữa</th><th>Lý do</th><th>Mặt hàng</th><th>Số lượng</th><th></th></tr></thead><tbody id="issue-records"></tbody></table></div>
+        </section>
+      </section>
+
+      <section id="view-pnk" class="view" aria-labelledby="pnk-title">
+        <div class="screen-toolbar no-print">
+          <div><p class="eyebrow">MẪU 26: PNX-TMKH/QN25</p><h2 id="pnk-title">pnk · Phiếu nhập kho</h2></div>
+          <a class="button button-outline" href="templates/pnk.html" target="_blank" rel="noopener">Mẫu workbook (trống)</a>
+          <button class="button button-primary" id="save-receipt" type="button">Lưu phiếu nhập</button>
+        </div>
+        <section class="workbook-sheet-panel no-print">
+          <div class="workbook-sheet-heading"><strong>Mẫu bảng pnk theo workbook</strong><span>Bản trắng giữ nguyên các vùng gộp và kích thước.</span></div>
+          <iframe class="workbook-sheet-frame" src="templates/pnk.html" loading="lazy" title="Mẫu bảng pnk gốc"></iframe>
+        </section>
+        <form id="receipt-form" class="receipt-form no-print">
+          <div class="receipt-meta">
+            <label>Số phiếu<input name="voucherNo" autocomplete="off" required></label>
+            <label>Ngày<input name="date" type="date" required></label>
+            <label>Nhập của<input name="receivedFrom" value="Ban Hậu Cần; Tăng gia đơn vị; mua ngoài"></label>
+            <label>Theo<input name="accordingTo" value="KHTX"></label>
+            <label>Hàng do<input name="deliveredBy" value="Tiểu đoàn 6 vận chuyển"></label>
+            <label>Ghi chú<input name="note"></label>
+          </div>
+          <div class="line-toolbar"><strong>Chi tiết phiếu nhập</strong><button class="text-button" type="button" data-add-line>+ Thêm mặt hàng</button></div>
+          <div class="table-scroll"><table class="entry-table receipt-entry-table"><thead><tr><th>STT</th><th>Tên, quy cách</th><th>Mã số</th><th>Đơn vị</th><th>SL chứng từ</th><th>Thực nhập</th><th>Nguồn</th><th>Đơn giá</th><th>Thành tiền</th><th>Người bán</th><th>Địa chỉ</th><th></th></tr></thead><tbody id="receipt-lines" data-line-set="receipt"></tbody></table></div>
+        </form>
+        <div class="paper paper-pnk print-only" id="pnk-print"></div>
+        <section class="saved-records no-print">
+          <h3>Phiếu nhập đã lưu</h3>
+          <div class="table-scroll"><table class="data-table"><thead><tr><th>Ngày</th><th>Số phiếu</th><th>Nguồn nhập</th><th>Mặt hàng</th><th>SL</th><th>Thành tiền</th><th></th></tr></thead><tbody id="receipt-records"></tbody></table></div>
+        </section>
+      </section>
+
+      <section id="view-bkmh" class="view" aria-labelledby="bkmh-title">
+        <div class="screen-toolbar no-print">
+          <div><p class="eyebrow">MẪU 18: PNX-TMKH/QN21</p><h2 id="bkmh-title">BKMH · Bảng kê mua hàng</h2></div>
+          <label class="inline-field">Phiếu nhập liên kết
+            <select id="purchase-receipt"></select>
+          </label>
+          <a class="button button-outline" href="templates/BKMH.html" target="_blank" rel="noopener">Mẫu workbook (trống)</a>
+          <button class="button button-outline" id="save-profile" type="button">Lưu thông tin</button>
+          <button class="button button-outline" id="purchase-csv" type="button">Xuất CSV</button>
+        </div>
+        <section class="workbook-sheet-panel no-print">
+          <div class="workbook-sheet-heading"><strong>Mẫu bảng BKMH theo workbook</strong><span>Bản trắng giữ nguyên các vùng gộp và kích thước.</span></div>
+          <iframe class="workbook-sheet-frame" src="templates/BKMH.html" loading="lazy" title="Mẫu bảng BKMH gốc"></iframe>
+        </section>
+        <div class="profile-form no-print">
+          <label>Họ và tên người mua<input id="buyer-name" value="2/ Phạm Văn Duẩn"></label>
+          <label>Bộ phận<input id="buyer-department" value="Tiếp phẩm"></label>
+          <label>Nợ<input id="buyer-debt" inputmode="decimal"></label>
+          <label>Có<input id="buyer-credit" inputmode="decimal"></label>
+        </div>
+        <article class="paper paper-bkmh">
+          <div class="form-heading">
+            <div class="organization"><strong>TRUNG ĐOÀN 12</strong><br>TIỂU ĐOÀN 6</div>
+            <div class="form-title"><h2>BẢNG KÊ MUA HÀNG</h2><p id="purchase-date"></p></div>
+            <div class="form-code">Mẫu 18: PNX-TMKH/QN21</div>
+          </div>
+          <div class="bkmh-meta"><span>Họ và tên người mua: <b id="print-buyer"></b></span><span>Nợ: <b id="print-debt"></b></span><span>Bộ phận (phòng, ban): <b id="print-department"></b></span><span>Có: <b id="print-credit"></b></span><span>Số phiếu nhập: <b id="purchase-voucher"></b></span></div>
+          <div class="table-scroll">
+            <table class="data-table bkmh-table">
+              <thead><tr><th rowspan="2">Số TT</th><th rowspan="2">Tên, quy cách phẩm chất vật tư, hàng hóa, dụng cụ</th><th colspan="2">Tên người bán hoặc địa chỉ mua hàng</th><th rowspan="2">Đơn vị tính</th><th rowspan="2">Số lượng</th><th rowspan="2">Đơn giá</th><th rowspan="2">Thành tiền</th></tr><tr><th>Người bán</th><th>Địa chỉ</th></tr></thead>
+              <tbody id="purchase-rows"></tbody>
+              <tfoot id="purchase-totals"></tfoot>
+            </table>
+          </div>
+          <div class="amount-words" id="amount-words"></div>
+          <div class="signature-row"><span>Người mua hàng</span><span>Người duyệt mua</span><span>Thủ trưởng đơn vị</span></div>
+        </article>
+        <p class="screen-note no-print">BKMH chỉ hiển thị các mặt hàng có nguồn “Mua ngoài” trong phiếu pnk đã chọn.</p>
+      </section>
+    </main>
+    <datalist id="item-suggestions"></datalist>
+    <div id="toast" class="toast no-print" role="status" aria-live="polite"></div>
+    <script src="inventory-core.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
