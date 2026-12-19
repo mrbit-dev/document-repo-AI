@@ -8,14 +8,14 @@ Tổng hợp cẩm nang tiếng Việt, hướng dẫn cài đặt, notebook ch�
 [![GitHub Stars](https://img.shields.io/github/stars/mrbit-dev/document-repo-AI?style=for-the-badge&logo=github&color=f59e0b)](https://github.com/mrbit-dev/document-repo-AI/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/mrbit-dev/document-repo-AI?style=for-the-badge&logo=github&color=3b82f6)](https://github.com/mrbit-dev/document-repo-AI/network/members)
 [![Last Commit](https://img.shields.io/github/last-commit/mrbit-dev/document-repo-AI?style=for-the-badge&color=10b981)](https://github.com/mrbit-dev/document-repo-AI/commits/main)
-[![Total Docs](https://img.shields.io/badge/T%C3%A0i_li%E1%BB%87u-41%2B_files-8b5cf6?style=for-the-badge)](#mục-lục-tài-liệu)
+[![Total Docs](https://img.shields.io/badge/T%C3%A0i_li%E1%BB%87u-44%2B_files-8b5cf6?style=for-the-badge)](#mục-lục-tài-liệu)
 [![Language](https://img.shields.io/badge/Ng%C3%B4n_ng%E1%BB%AF-Ti%E1%BA%BFng_Vi%E1%BB%87t-ef4444?style=for-the-badge)](#mục-lục-tài-liệu)
 
 [🤖 AI Coding Agents](#-ai-coding-agents--claude-code-10-files) ·
 [🔌 MCP & REA](#-mcp-servers-rea--openjev-5-files) ·
 [🧠 Mô hình LLM](#-mô-hình-llm-benchmark--so-sánh-8-files) ·
 [🌐 API Proxy & VPS](#-api-proxy-ai-gateway-nginx--vps-8-files) ·
-[💻 Local AI & Notebooks](#-local-ai-kaggle--colab--notebooks-9-files) ·
+[💻 Local AI & Notebooks](#-local-ai-kaggle--colab--notebooks-12-files) ·
 [📝 Ghi chú](#-ghi-chú--quản-lý-tri-thức-1-file) ·
 [🚀 Hướng dẫn sử dụng](#-hướng-dẫn-sử-dụng-nhanh)
 
@@ -82,7 +82,7 @@ Tổng hợp cẩm nang tiếng Việt, hướng dẫn cài đặt, notebook ch�
 | [`huong-dan-cai-dat-nginx-cho-proxy-gateway.html`](huong-dan-cai-dat-nginx-cho-proxy-gateway.html) | Cài đặt Nginx Proxy Gateway cho VPS Ubuntu + SSL | [Xem trực tiếp](https://htmlpreview.github.io/?https://github.com/mrbit-dev/document-repo-AI/blob/main/huong-dan-cai-dat-nginx-cho-proxy-gateway.html) |
 | [`Nginx-SSL-9Router-yourdomain-com.html`](Nginx-SSL-9Router-yourdomain-com.html) | Nginx + SSL cho 9Router (`yourdomain.com`) | [Xem trực tiếp](https://htmlpreview.github.io/?https://github.com/mrbit-dev/document-repo-AI/blob/main/Nginx-SSL-9Router-yourdomain-com.html) |
 
-### 💻 Local AI, Kaggle / Colab & Notebooks (9 files)
+### 💻 Local AI, Kaggle / Colab & Notebooks (12 files)
 
 | Tài liệu | Mô tả | Xem nhanh |
 | :--- | :--- | :---: |
@@ -95,6 +95,9 @@ Tổng hợp cẩm nang tiếng Việt, hướng dẫn cài đặt, notebook ch�
 | [`ollama_qwen4_35b_a3b_ngrok.ipynb`](ollama_qwen4_35b_a3b_ngrok.ipynb) | Notebook: Ollama + Qwen4-35B-A3B + Ngrok | — |
 | [`comfyUI-install-on-kaggle.html`](comfyUI-install-on-kaggle.html) | ComfyUI Toàn Tập: Khám phá, so sánh & cài đặt | [Xem trực tiếp](https://htmlpreview.github.io/?https://github.com/mrbit-dev/document-repo-AI/blob/main/comfyUI-install-on-kaggle.html) |
 | [`comfyui-on-kaggle-devkit-ai.ipynb`](comfyui-on-kaggle-devkit-ai.ipynb) | Notebook: Chạy ComfyUI trên Kaggle (DEVKIT AI) | — |
+| [`strata-overview-guide.html`](strata-overview-guide.html) | Tổng quan toàn diện về Strata (tác giả, lịch sử, kiến trúc MoE 3 tầng & giá trị) | [Xem trực tiếp](https://htmlpreview.github.io/?https://github.com/mrbit-dev/document-repo-AI/blob/main/strata-overview-guide.html) |
+| [`DEVKIT_AI_Strata_Colab_Free_Pro_Cloudflare.ipynb`](DEVKIT_AI_Strata_Colab_Free_Pro_Cloudflare.ipynb) | Notebook: Chạy Strata trên Google Colab (Free T4 & Pro L4/A100) + Cloudflare Tunnel | — |
+| [`DEVKIT_AI_Strata_Kaggle_T4x2_P100_Cloudflare.ipynb`](DEVKIT_AI_Strata_Kaggle_T4x2_P100_Cloudflare.ipynb) | Notebook: Chạy Strata trên Kaggle (`GPU T4 x2` đa GPU & `P100`) + Cloudflare Tunnel | — |
 
 ### 📝 Ghi Chú & Quản Lý Tri Thức (1 file)
 
