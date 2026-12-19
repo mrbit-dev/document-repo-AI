@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Strata — Tổng Quan Toàn Diện Về Inference Engine Chạy Mô Hình AI Lớn Trên Phần Cứng Phổ Thông | DEVKIT AI</title>
+  <style>
+    :root {
+      --bg: #f6f8f7;
+      --surface: #ffffff;
+      --surface-muted: #eef2f0;
+      --border: #dfe5e2;
+      --border-strong: #c7d2cc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #0d5e58;
+      --primary-soft: #ecfdf5;
+      --primary-border: #a7f3d0;
+      --accent: #0ab887;
+      --accent-alt: #0284c7;
+      --info-soft: #eff6ff;
+      --info-border: #bfdbfe;
+      --info-text: #1d4ed8;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --warning-border: #fde68a;
+      --code-bg: #0f172a;
+      --code-header: #1e293b;
+      --code-border: #334155;
+      --code-text: #e2e8f0;
+      --code-muted: #94a3b8;
+      --inline-code-bg: #e6eeea;
+      --inline-code-text: #0f524c;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    html.dark {
+      --bg: #070d0c;
+      --surface: #0f1716;
+      --surface-muted: #162220;
+      --border: #1e2f2c;
+      --border-strong: #2d433f;
+      --text: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --text-soft: #94a3b8;
+      --primary: #14b8a6;
+      --primary-hover: #2dd4bf;
+      --primary-soft: rgba(10, 184, 135, 0.12);
+      --primary-border: rgba(20, 184, 166, 0.35);
+      --accent: #0ab887;
+      --accent-alt: #38bdf8;
+      --info-soft: rgba(56, 189, 248, 0.1);
+      --info-border: rgba(56, 189, 248, 0.32);
+      --info-text: #7dd3fc;
+      --warning: #fbbf24;
+      --warning-soft: rgba(245, 158, 11, 0.1);
+      --warning-border: rgba(245, 158, 11, 0.32);
+      --code-bg: #040808;
+      --code-header: #0d1615;
+      --code-border: #1e2f2c;
+      --code-text: #e2e8f0;
+      --code-muted: #94a3b8;
+      --inline-code-bg: #172724;
+      --inline-code-text: #5eead4;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 84px;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.68;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    a:hover { text-decoration: underline; }
+
+    code:not(pre code) {
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      background: var(--inline-code-bg);
+      color: var(--inline-code-text);
+      padding: 0.14em 0.44em;
+      border-radius: 5px;
+      word-break: break-word;
+    }
+
+    /* Sticky Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .brand-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--text-soft);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-muted);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      color: #fff;
+    }
+
+    .progress-track {
+      height: 3px;
+      width: 100%;
+      background: transparent;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent), var(--accent-alt));
+      transition: width 0.08s linear;
+    }
+
+    /* Layout */
+    .layout {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    /* Sidebar TOC */
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sidebar-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-soft);
+      margin: 0 0 12px 10px;
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .toc-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border-left: 2.5px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .toc-link:hover {
+      background: var(--surface-muted);
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .toc-link.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-left-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sidebar-footer strong {
+      color: var(--text-muted);
+    }
+
+    /* Main Content */
+    .main {
+      max-width: 920px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* Hero */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 36px 34px 30px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--accent), var(--accent-alt));
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    .pill.neutral {
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      border-color: var(--border);
+    }
+
+    .pill.info {
+      background: var(--info-soft);
+      color: var(--info-text);
+      border-color: var(--info-border);
+    }
+
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(1.75rem, 3.1vw, 2.35rem);
+      line-height: 1.22;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+
+    .hero-lead {
+      margin: 0 0 24px;
+      font-size: 16px;
+      line-height: 1.68;
+      color: var(--text-muted);
+      max-width: 72ch;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 15px;
+    }
+
+    .kpi-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--primary);
+      line-height: 1.25;
+    }
+
+    .kpi-label {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--text-soft);
+      line-height: 1.4;
+    }
+
+    /* Sections */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 30px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-eyebrow {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin: 0 0 6px;
+    }
+
+    .section h2 {
+      margin: 0 0 14px;
+      font-size: 1.45rem;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .section h3 {
+      margin: 22px 0 10px;
+      font-size: 1.08rem;
+      color: var(--text);
+    }
+
+    .section p {
+      margin: 0 0 13px;
+      color: var(--text-muted);
+    }
+
+    .section p:last-child { margin-bottom: 0; }
+
+    .section ul {
+      margin: 8px 0 14px;
+      padding-left: 20px;
+      color: var(--text-muted);
+    }
+
+    .section li { margin-bottom: 6px; }
+
+    /* Callouts */
+    .callout {
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin: 16px 0;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+      border-top: 1px solid var(--primary-border);
+      border-right: 1px solid var(--primary-border);
+      border-bottom: 1px solid var(--primary-border);
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .callout.info {
+      border-left-color: var(--accent-alt);
+      background: var(--info-soft);
+      border-top-color: var(--info-border);
+      border-right-color: var(--info-border);
+      border-bottom-color: var(--info-border);
+    }
+
+    .callout.warning {
+      border-left-color: var(--warning);
+      background: var(--warning-soft);
+      border-top-color: var(--warning-border);
+      border-right-color: var(--warning-border);
+      border-bottom-color: var(--warning-border);
+    }
+
+    .callout strong { color: var(--text); }
+
+    /* Info Strip / Author Card */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 16px 0 22px;
+    }
+
+    .meta-card {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 15px 17px;
+    }
+
+    .meta-card-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-soft);
+      margin-bottom: 6px;
+    }
+
+    .meta-card-body {
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    /* Timeline */
+    .timeline {
+      position: relative;
+      margin: 20px 0 6px;
+      padding-left: 26px;
+      border-left: 2px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .timeline-item {
+      position: relative;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -34px;
+      top: 5px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 3px solid var(--primary);
+    }
+
+    .timeline-item.highlight .timeline-dot {
+      background: var(--accent);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-soft);
+    }
+
+    .timeline-date {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: var(--font-mono);
+      margin-bottom: 2px;
+    }
+
+    .timeline-title {
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .timeline-desc {
+      font-size: 13.8px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    /* Interactive Tabs */
+    .tabs {
+      margin-top: 16px;
+    }
+
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .tab-panel {
+      display: none;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tab-panel h3 {
+      margin-top: 0;
+      color: var(--text);
+    }
+
+    /* SVG Diagram Container */
+    .diagram-wrap {
+      margin: 18px 0 22px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      overflow-x: auto;
+    }
+
+    .diagram-caption {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--text-soft);
+      text-align: center;
+    }
+
+    /* Feature / Tech Cards */
+    .card-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    .card-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    .feature-card {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .feature-card.span-2 {
+      grid-column: span 2;
+    }
+
+    .feature-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+    }
+
+    .feature-title {
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .feature-desc {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.58;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0 18px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      background: var(--surface);
+    }
+
+    thead {
+      background: var(--surface-muted);
+    }
+
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      font-weight: 700;
+      font-size: 12.5px;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    td { color: var(--text-muted); }
+
+    tbody tr:last-child td { border-bottom: none; }
+
+    .status-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      white-space: nowrap;
+    }
+
+    .status-tag.exp {
+      background: var(--warning-soft);
+      color: var(--warning);
+      border-color: var(--warning-border);
+    }
+
+    /* Code Blocks */
+    .code-block {
+      margin: 14px 0;
+      border-radius: 11px;
+      overflow: hidden;
+      border: 1px solid var(--code-border);
+      background: var(--code-bg);
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: var(--code-header);
+      border-bottom: 1px solid var(--code-border);
+      font-size: 12px;
+      color: var(--code-muted);
+      font-family: var(--font-mono);
+    }
+
+    .copy-btn {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--code-border);
+      background: transparent;
+      color: var(--code-text);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.08); }
+    .copy-btn.copied { border-color: var(--accent); color: var(--accent); }
+
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--code-text);
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 26px;
+      font-size: 13px;
+      color: var(--text-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .footer strong { color: var(--text); }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+    }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: 1fr;
+        padding-top: 20px;
+      }
+      .sidebar {
+        position: static;
+      }
+      .toc-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .toc-link {
+        border-left: none;
+        border: 1px solid var(--border);
+        font-size: 12.5px;
+        padding: 5px 10px;
+      }
+      .toc-link.active {
+        border-color: var(--primary);
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .card-grid-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hero { padding: 26px 20px 22px; }
+      .section { padding: 22px 18px; }
+      .meta-grid,
+      .card-grid-2,
+      .card-grid-3,
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .feature-card.span-2 {
+        grid-column: span 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">DA</div>
+        <div class="brand-meta">
+          <span class="brand-title">Strata — Tổng Quan Toàn Diện</span>
+          <span class="brand-sub">DEVKIT AI · Tài liệu tham khảo tiếng Việt</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a class="btn" href="https://github.com/Niko1221/Strata" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
+        <button class="btn" id="themeToggle" type="button" aria-label="Đổi giao diện sáng tối">🌙 Tối</button>
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Mục lục tài liệu">
+      <div class="sidebar-label">Mục lục</div>
+      <ul class="toc-list" id="tocList">
+        <li><a class="toc-link active" href="#strata-la-gi">1. Strata là gì?</a></li>
+        <li><a class="toc-link" href="#tac-gia-lich-su">2. Tác giả &amp; Lịch sử phát hành</a></li>
+        <li><a class="toc-link" href="#cong-dung">3. Công dụng &amp; Chế độ dùng</a></li>
+        <li><a class="toc-link" href="#cong-nghe">4. Kiến trúc công nghệ lõi</a></li>
+        <li><a class="toc-link" href="#model-phan-cung">5. Mô hình &amp; Phần cứng</a></li>
+        <li><a class="toc-link" href="#gia-tri">6. Giúp ích gì cho người dùng?</a></li>
+        <li><a class="toc-link" href="#bat-dau-nhanh">7. Bắt đầu nhanh</a></li>
+      </ul>
+      <div class="sidebar-footer">
+        <div><strong>Phiên bản cập nhật:</strong> <code>v0.2.34</code></div>
+        <div><strong>Giấy phép:</strong> MIT License</div>
+        <div><strong>Tổng hợp ngày:</strong> 19/12/2026</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- Hero -->
+      <section class="hero" id="top">
+        <div class="hero-badges">
+          <span class="pill">v0.2.34 · Mới nhất</span>
+          <span class="pill neutral">MIT License · Mã nguồn mở</span>
+          <span class="pill info">CUDA · AMD HIP · Intel SYCL · Metal</span>
+        </div>
+        <h1>Strata — Tổng Quan Toàn Diện Về Inference Engine Chạy Mô Hình AI Lớn Trên Phần Cứng Phổ Thông</h1>
+        <p class="hero-lead">
+          Tổng hợp chi tiết về <strong>Strata</strong> (<a href="https://github.com/Niko1221/Strata" target="_blank" rel="noopener noreferrer">Niko1221/Strata</a>): bản chất dự án, tác giả và mốc phát hành từ ngày đầu tiên, cơ chế chia tải GPU–RAM–SSD độc đáo, danh mục mô hình hỗ trợ, và giá trị thực tế cho người dùng AI cá nhân lẫn lập trình viên.
+        </p>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-value">24/09/2026</div>
+            <div class="kpi-label">Ngày ra mắt bản đầu tiên (<code>v0.1.0</code>)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-value">66.000+ ★</div>
+            <div class="kpi-label">GitHub Stars &amp; 7.340+ Forks</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-value">88 Releases</div>
+            <div class="kpi-label">Mới nhất: <code>v0.2.34</code> (18/12/2026)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-value">4 Backends</div>
+            <div class="kpi-label">NVIDIA · AMD · Intel Arc · Apple</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 1 -->
+      <section class="section" id="strata-la-gi">
+        <div class="section-eyebrow">Phần 1</div>
+        <h2>Strata là gì? (Định nghĩa &amp; Bản chất)</h2>
+        <p>
+          <strong>Strata</strong> là một <strong>inference engine (nhân suy luận AI) kiêm bộ ứng dụng chạy AI cục bộ (local AI)</strong> mã nguồn mở, được viết chủ yếu bằng <strong>C++20</strong> (kèm tầng điều khiển Python và giao diện Tauri/React). Mục tiêu cốt lõi của Strata là giúp các <strong>mô hình AI cỡ lớn kiến trúc MoE (Mixture-of-Experts)</strong> chạy mượt mà ngay trên máy tính cá nhân — Windows, Linux, macOS Apple Silicon — hoặc Cloud GPU như Google Colab chỉ với cài đặt 1-click, <strong>không cần tài khoản và không thu phí</strong>.
+        </p>
+        <p>
+          Thông thường, một mô hình MoE mạnh như <code>Qwen3.8-Flash-Next</code> hay <code>Qwen4-35B-A3B</code> đòi hỏi máy chủ có hàng chục đến hàng trăm GB VRAM để nạp toàn bộ tham số. Trong khi đó, card đồ họa phổ thông chỉ có <strong>6–24 GB VRAM</strong>. Strata giải bài toán này bằng cách điều phối thông minh toàn bộ phần cứng máy tính: <strong>GPU (VRAM) + CPU/RAM + SSD (NVMe)</strong> hoạt động song song, thay vì bắt mọi thứ phải nhét vừa trong card đồ họa.
+        </p>
+        <div class="callout">
+          <strong>Tóm gọn trong 1 câu:</strong> Strata biến chiếc PC phổ thông (hoặc GPU Colab miễn phí/Pro) thành một trạm AI cục bộ chạy các mô hình MoE lớn nhanh, tiết kiệm bộ nhớ, kèm sẵn giao diện Chat, Monitor, Cloudflare Tunnel và API chuẩn OpenAI/Anthropic để gắn trực tiếp vào AI Coding Agents.
+        </div>
+      </section>
+
+      <!-- Section 2 -->
+      <section class="section" id="tac-gia-lich-su">
+        <div class="section-eyebrow">Phần 2</div>
+        <h2>Ai cung cấp &amp; Lịch sử phát hành</h2>
+
+        <div class="meta-grid">
+          <div class="meta-card">
+            <div class="meta-card-title">Tác giả chính</div>
+            <div class="meta-card-body">
+              <strong>Niko Veit</strong> (<a href="https://github.com/Niko1221" target="_blank" rel="noopener noreferrer">@Niko1221</a>)<br />
+              Quốc gia: <strong>Slovenia</strong><br />
+              Liên hệ hợp tác: <code>niko.veit@outlook.com</code>
+            </div>
+          </div>
+          <div class="meta-card">
+            <div class="meta-card-title">Giấy phép &amp; Hệ sinh thái tài trợ</div>
+            <div class="meta-card-body">
+              Mã nguồn mở theo giấy phép <strong>MIT License</strong> (miễn phí dùng cá nhân lẫn thương mại; model tải về tuân theo giấy phép riêng của từng hãng).<br />
+              Nhà tài trợ: <strong>Linger</strong>, <strong>Olares</strong> cùng cộng đồng GitHub Sponsors &amp; Buy Me a Coffee.
+            </div>
+          </div>
+          <div class="meta-card">
+            <div class="meta-card-title">Nền tảng kế thừa</div>
+            <div class="meta-card-body">
+              Xây dựng kèm một phần <code>llama.cpp / ggml</code> (MIT) và tham khảo kỹ thuật từ <strong>Splash</strong>, <strong>ninfer</strong>, <strong>HyperQwen</strong>. Các gói model tối ưu được phát hành bởi <strong>ISTA-DASLab</strong>, <strong>Unsloth</strong>, <strong>Gyro (agentionai)</strong> và tổ chức <code>strata-engine</code> trên Hugging Face.
+            </div>
+          </div>
+          <div class="meta-card">
+            <div class="meta-card-title">Nhịp phát triển</div>
+            <div class="meta-card-body">
+              Chỉ trong chưa đầy <strong>3 tháng</strong> kể từ khi ra mắt (24/09/2026 → 18/12/2026), dự án đã xuất bản <strong>88 bản release</strong>, đạt hơn <strong>66.000 Stars</strong> và <strong>7.340+ Forks</strong> — một trong những inference engine mã nguồn mở tăng trưởng nhanh nhất năm 2026.
+            </div>
+          </div>
+        </div>
+
+        <h3>Mốc thời gian phát triển nổi bật</h3>
+        <div class="timeline">
+          <div class="timeline-item highlight">
+            <div class="timeline-dot"></div>
+            <div class="timeline-date">24/09/2026 · 16:40 UTC</div>
+            <div class="timeline-title">Khởi tạo repository <code>Niko1221/Strata</code></div>
+            <div class="timeline-desc">Mở công khai mã nguồn với định hướng chạy mô hình MoE lớn trên phần cứng người dùng đã có sẵn.</div>
+          </div>
+          <div class="timeline-item highlight">
+            <div class="timeline-dot"></div>
+            <div class="timeline-date">24/09/2026 · 17:05 UTC</div>
+            <div class="timeline-title">Phát hành phiên bản đầu tiên <code>v0.1.0</code></div>
+            <div class="timeline-desc">Chỉ 25 phút sau khi mở repo, bản <code>v0.1.0</code> được tung ra; nối tiếp bằng <code>v0.1.1</code> (24/09) và <code>v0.1.2</code> (25/09) ngay trong 24 giờ đầu.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-date">10/2026 – 11/2026</div>
+            <div class="timeline-title">Bước nhảy vọt sang dòng <code>v0.2.x</code></div>
+            <div class="timeline-desc">Ra mắt Desktop App (Tauri), Terminal CLI mới (<code>strata launch</code>), Docker images dựng sẵn (<code>cuda12</code>, <code>cuda13</code>, <code>rocm</code>, <code>sycl</code>), đồng thời bổ sung hỗ trợ <strong>Tencent Hy4-Flash</strong> và <strong>Inkling-2-Mini</strong>.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-date">12/2026 (v0.2.26 – v0.2.32)</div>
+            <div class="timeline-title">Hỗ trợ chính thức Qwen4-35B-A3B &amp; Hợp nhất engine</div>
+            <div class="timeline-desc">Mở tải công khai các gói <code>.strata</code> (Compact / Balanced / Ultra) cho <strong>Qwen4-35B-A3B</strong> và hợp nhất về một main engine <code>strata</code> duy nhất cho NVIDIA, Intel Arc, Mac và sau đó là AMD.</div>
+          </div>
+          <div class="timeline-item highlight">
+            <div class="timeline-dot"></div>
+            <div class="timeline-date">18/12/2026 · 07:00 UTC</div>
+            <div class="timeline-title">Phiên bản mới nhất <code>v0.2.34</code> (Release #88)</div>
+            <div class="timeline-desc">Hoàn thiện hợp nhất Qwen4-35B-A3B trên AMD (HIP), ổn định engine <code>0.1.84</code> trên CUDA 12/13, ROCm, SYCL và Metal.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3 -->
+      <section class="section" id="cong-dung">
+        <div class="section-eyebrow">Phần 3</div>
+        <h2>Công dụng &amp; 4 chế độ vận hành</h2>
+        <p>
+          Không chỉ là một binary dòng lệnh khô khan, Strata đóng gói trọn vẹn từ giao diện người dùng cuối đến hạ tầng phục vụ API cho developer. Bấm từng tab bên dưới để xem vai trò của từng chế độ:
+        </p>
+
+        <div class="tabs" data-tabs>
+          <div class="tab-bar" role="tablist">
+            <button class="tab-btn active" type="button" role="tab" data-tab="desktop">🖥️ Desktop App</button>
+            <button class="tab-btn" type="button" role="tab" data-tab="cli">⌨️ Terminal CLI &amp; Monitor</button>
+            <button class="tab-btn" type="button" role="tab" data-tab="webapi">🌐 Web UI &amp; API Server</button>
+            <button class="tab-btn" type="button" role="tab" data-tab="remote">☁️ Truy cập từ xa &amp; Colab</button>
+          </div>
+
+          <div class="tab-panel active" data-panel="desktop">
+            <h3>Desktop App (Tauri + React 19 / Vite)</h3>
+            <p>Cài đặt 1-click trên Windows (<code>.exe</code>), Linux (<code>.AppImage</code>) và macOS Apple Silicon (<code>.dmg</code>). Không cần quyền admin trên Windows/macOS.</p>
+            <ul>
+              <li><strong>Tự động chọn engine:</strong> Lần mở đầu tiên, app tự nhận diện card đồ họa và tải đúng gói engine có chữ ký số.</li>
+              <li><strong>Giao diện Chat hiện đại:</strong> Trò chuyện trực tiếp, đính kèm ảnh (vision) và tệp, hiển thị công thức toán (KaTeX), highlight code (Prism) và <strong>Live Code Preview</strong> ngay cạnh khung chat.</li>
+              <li><strong>Quản lý model trực quan:</strong> Tự đánh giá <em>fits / may run slower</em> theo RAM &amp; VRAM thực tế của máy trước khi tải.</li>
+            </ul>
+          </div>
+
+          <div class="tab-panel" data-panel="cli">
+            <h3>Terminal CLI &amp; Monitor (<code>strata launch</code>)</h3>
+            <p>Dành cho người dùng thích tốc độ dòng lệnh, máy chủ headless Linux hoặc kỹ sư muốn tinh chỉnh sâu hiệu năng.</p>
+            <ul>
+              <li><strong>Cài 1 dòng lệnh:</strong> Không cần root; hỗ trợ <code>--plan</code> để xem trước dung lượng tải và mức tương thích mà chưa thay đổi gì.</li>
+              <li><strong>Monitor TUI 7 màn hình:</strong> Theo dõi tốc độ sinh chữ, GPU load, VRAM, nhiệt độ, điện năng, băng thông PCIe, RAM, số expert đang cached trên VRAM và danh sách request gần nhất.</li>
+              <li><strong>Preset &amp; Autotune:</strong> Lưu cấu hình tái sử dụng, tùy chọn <code>--tune quick</code> / <code>thorough</code> để tự đo và tối ưu cho đúng máy của bạn.</li>
+            </ul>
+          </div>
+
+          <div class="tab-panel" data-panel="webapi">
+            <h3>Built-in Web UI &amp; API Server (OpenAI / Anthropic / MCP)</h3>
+            <p>Bản thân lệnh <code>strata launch</code> khởi động một HTTP server tích hợp cả giao diện web lẫn API tiêu chuẩn để dùng cho các công cụ bên ngoài:</p>
+            <ul>
+              <li><strong>Web UI có sẵn:</strong> Mở trình duyệt vào cổng server để chat, xem <code>/monitor.html</code> theo thời gian thực và chỉnh <em>sampling, thinking budget, aliases</em> trong Settings.</li>
+              <li><strong>Tương thích đa chuẩn API:</strong> Phục vụ đồng thời <strong>OpenAI API (<code>/v1</code>)</strong>, <strong>Anthropic API</strong> và công cụ <strong>MCP</strong>.</li>
+              <li><strong>Kết nối 1 lệnh:</strong> Chạy <code>strata connect</code> để lấy cấu hình dán ngay vào <strong>Claude Code, Codex CLI, OpenCode, oh-my-pi, pi.dev, Hermes Agent, OpenClaw</strong>.</li>
+            </ul>
+          </div>
+
+          <div class="tab-panel" data-panel="remote">
+            <h3>Truy cập từ xa, Docker &amp; Google Colab</h3>
+            <p>Phục vụ nhu cầu chạy mô hình trên một máy GPU mạnh (home server, VPS hoặc Google Colab) rồi sử dụng ở bất kỳ đâu:</p>
+            <ul>
+              <li><strong>Cloudflare Quick Tunnel tích hợp:</strong> Thêm cờ <code>--access cloudflare</code> để tự tạo đường link <code>https://...trycloudflare.com</code> (dùng được cả Web UI, Monitor lẫn API).</li>
+              <li><strong>Tailscale &amp; Bảo mật:</strong> Hỗ trợ <code>--access tailscale</code>, tự sinh <strong>API Key</strong> khi mở ra ngoài máy cá nhân và bật <em>DNS rebinding protection</em> (tùy chỉnh qua <code>STRATA_ALLOWED_HOSTS</code>).</li>
+              <li><strong>Docker &amp; Colab:</strong> Có sẵn image chính thức (<code>cuda13</code>, <code>cuda12</code>, <code>rocm</code>, <code>sycl</code>) và chạy headless mượt mà trên <strong>Google Colab Free (T4) / Pro (L4, A100)</strong>.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4 -->
+      <section class="section" id="cong-nghe">
+        <div class="section-eyebrow">Phần 4</div>
+        <h2>Kiến trúc công nghệ cốt lõi</h2>
+        <p>
+          Hãy hình dung mô hình MoE giống như <strong>một căn bếp chuyên nghiệp</strong>: những gia vị dùng liên tục được đặt ngay trên <strong>mặt bàn (GPU VRAM)</strong>, phần còn lại nằm gọn trong <strong>tủ lạnh ngay bên cạnh (RAM + CPU)</strong>, còn cuốn sách công thức dày cộm ít mở nằm trên <strong>kệ kho (SSD NVMe)</strong>. Mỗi token sinh ra chỉ gọi khoảng 8–10 chuyên gia (<em>experts</em>) trong tổng số hàng chục nghìn chuyên gia của mô hình.
+        </p>
+
+        <!-- Inline SVG Architecture Diagram -->
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 820 278" width="100%" role="img" aria-label="Sơ đồ kiến trúc chia tải 3 tầng GPU, RAM/CPU và SSD của Strata" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="gpuGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0f766e" />
+                <stop offset="100%" stop-color="#0ab887" />
+              </linearGradient>
+              <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e" />
+              </marker>
+              <marker id="arrowSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+              </marker>
+            </defs>
+
+            <!-- Top Token Flow Banner -->
+            <rect x="20" y="14" width="780" height="44" rx="10" fill="rgba(15,118,110,0.09)" stroke="#0f766e" stroke-opacity="0.35" stroke-width="1.2" />
+            <text x="410" y="34" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#0f766e">Mỗi token chỉ kích hoạt ~8–10 experts / tổng số 24.576 experts</text>
+            <text x="410" y="50" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.5" fill="#475569">GPU &amp; CPU xử lý song song — kết hợp Speculative Decoding (MTP / DFlash 2) tăng tốc 1,6–1,8×</text>
+
+            <!-- Tier 1: GPU -->
+            <rect x="20" y="86" width="246" height="148" rx="12" fill="url(#gpuGrad)" />
+            <text x="38" y="114" font-family="Segoe UI, sans-serif" font-size="13.5" font-weight="800" fill="#ffffff">TẦNG 1 · GPU (VRAM)</text>
+            <text x="38" y="133" font-family="Segoe UI, sans-serif" font-size="11.5" fill="#d1fae5">Tốc độ siêu cao · Mặt bàn bếp</text>
+            <rect x="36" y="146" width="214" height="22" rx="5" fill="rgba(255,255,255,0.18)" />
+            <text x="46" y="161" font-family="Segoe UI, sans-serif" font-size="11.3" font-weight="600" fill="#ffffff">Attention / DeltaNet · Routers</text>
+            <rect x="36" y="173" width="214" height="22" rx="5" fill="rgba(255,255,255,0.18)" />
+            <text x="46" y="188" font-family="Segoe UI, sans-serif" font-size="11.3" font-weight="600" fill="#ffffff">Shared Experts · KV Cache nóng</text>
+            <rect x="36" y="200" width="214" height="22" rx="5" fill="rgba(255,255,255,0.26)" />
+            <text x="46" y="215" font-family="Segoe UI, sans-serif" font-size="11.3" font-weight="700" fill="#ffffff">Adaptive Expert Cache (~700/GB)</text>
+
+            <!-- Arrow 1 -->
+            <line x1="270" y1="160" x2="294" y2="160" stroke="#0f766e" stroke-width="2" marker-start="url(#arrowTeal)" marker-end="url(#arrowTeal)" />
+            <text x="282" y="147" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="10" font-weight="700" fill="#0f766e">PCIe</text>
+
+            <!-- Tier 2: RAM + CPU -->
+            <rect x="298" y="86" width="242" height="148" rx="12" fill="#1e293b" />
+            <text x="316" y="114" font-family="Segoe UI, sans-serif" font-size="13.5" font-weight="800" fill="#f8fafc">TẦNG 2 · RAM + CPU</text>
+            <text x="316" y="133" font-family="Segoe UI, sans-serif" font-size="11.5" fill="#94a3b8">Pinned memory · Xử lý song song</text>
+            <rect x="314" y="146" width="210" height="22" rx="5" fill="rgba(148,163,184,0.18)" />
+            <text x="324" y="161" font-family="Segoe UI, sans-serif" font-size="11.3" font-weight="600" fill="#e2e8f0">Toàn bộ 24.576 experts (pinned)</text>
+            <rect x="314" y="173" width="210" height="22" rx="5" fill="rgba(148,163,184,0.18)" />
+            <text x="324" y="188" font-family="Segoe UI, sans-serif" font-size="11.3" font-weight="600" fill="#e2e8f0">CPU kernel AVX-512 / AVX2</text>
+            <rect x="314" y="200" width="210" height="22" rx="5" fill="rgba(56,189,248,0.22)" />
+            <text x="324" y="215" font-family="Segoe UI, sans-serif" font-size="11.3" font-weight="600" fill="#bae6fd">Low-RAM mode + KV Streaming</text>
+
+            <!-- Arrow 2 -->
+            <line x1="544" y1="160" x2="568" y2="160" stroke="#64748b" stroke-width="2" marker-start="url(#arrowSlate)" marker-end="url(#arrowSlate)" />
+            <text x="556" y="147" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="10" font-weight="700" fill="#64748b">I/O</text>
+
+            <!-- Tier 3: SSD -->
+            <rect x="572" y="86" width="228" height="148" rx="12" fill="#334155" />
+            <text x="590" y="114" font-family="Segoe UI, sans-serif" font-size="13.5" font-weight="800" fill="#f8fafc">TẦNG 3 · SSD (NVMe)</text>
+            <text x="590" y="133" font-family="Segoe UI, sans-serif" font-size="11.5" fill="#cbd5e1">OS Page Cache · Đọc theo nhu cầu</text>
+            <rect x="588" y="146" width="196" height="22" rx="5" fill="rgba(255,255,255,0.12)" />
+            <text x="598" y="161" font-family="Segoe UI, sans-serif" font-size="11.3" font-weight="600" fill="#e2e8f0">Bảng tra cứu n-gram / Engram</text>
+            <rect x="588" y="173" width="196" height="22" rx="5" fill="rgba(255,255,255,0.12)" />
+            <text x="598" y="188" font-family="Segoe UI, sans-serif" font-size="11.3" font-weight="600" fill="#e2e8f0">Dung lượng lớn (~28,8 GB)</text>
+            <rect x="588" y="200" width="196" height="22" rx="5" fill="rgba(255,255,255,0.12)" />
+            <text x="598" y="215" font-family="Segoe UI, sans-serif" font-size="11.3" font-weight="600" fill="#e2e8f0">Chỉ đọc vài dòng nhỏ / token</text>
+
+            <!-- Bottom footer note inside SVG -->
+            <rect x="20" y="248" width="780" height="22" rx="6" fill="rgba(100,116,139,0.1)" />
+            <text x="410" y="263" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" fill="#475569">Chunked Prefill tới 8.192 tokens/lượt (&gt; 1.000 tok/s) · Tự stream trước experts lớp kế tiếp qua PCIe khi GPU tính Attention</text>
+          </svg>
+          <div class="diagram-caption">Kiến trúc điều phối 3 tầng bộ nhớ song song trên Strata (tham chiếu từ tài liệu chính thức <code>docs/HOW_IT_WORKS.md</code>).</div>
+        </div>
+
+        <h3>5 công nghệ tạo nên tốc độ của Strata</h3>
+        <div class="card-grid-2">
+          <div class="feature-card">
+            <span class="feature-num">01</span>
+            <div class="feature-title">Tiered MoE Offloading &amp; Adaptive Expert Cache</div>
+            <div class="feature-desc">
+              Mỗi 1 GB VRAM dư ra chứa được khoảng <strong>~700 experts</strong>. Bộ cache tự động học và giữ những expert hay được gọi nhất trong cuộc hội thoại hiện tại; khi RAM thiếu (<em>low-RAM mode</em>), engine chỉ giữ trong RAM những expert chưa nằm trên GPU.
+            </div>
+          </div>
+          <div class="feature-card">
+            <span class="feature-num">02</span>
+            <div class="feature-title">Speculative Decoding (“Đoán trước, kiểm tra 1 lượt”)</div>
+            <div class="feature-desc">
+              Dùng lớp <strong>MTP draft layer</strong> / <strong>DFlash 2</strong> / <strong>DFly2</strong> để đoán trước 2–3 token rồi mô hình chính kiểm chứng cả loạt trong 1 pass (trung bình <strong>2,4–3,2 token/pass</strong>) — nhanh hơn <strong>1,6–1,8×</strong>. Riêng khi sửa code hoặc trích dẫn, <strong>Prompt Lookup</strong> đoán tới 5 token lặp lại (tăng thêm 6–11%).
+            </div>
+          </div>
+          <div class="feature-card">
+            <span class="feature-num">03</span>
+            <div class="feature-title">Chunked Prefill, PCIe Pipelining &amp; KV Nén</div>
+            <div class="feature-desc">
+              Đọc prompt dài theo khối tới <strong>8.192 token/lượt</strong> (đạt trên <strong>1.000 token/giây</strong>). Trong lúc GPU tính attention tầng hiện tại, experts của tầng tiếp theo được stream sẵn qua PCIe. Hỗ trợ context từ <strong>8K đến 512K</strong> nhờ nén KV Cache (<code>int8</code>, <code>q4_0</code>, <code>k8v4</code>, <code>fp16</code>) và giữ cache hội thoại giữa các lượt chat.
+            </div>
+          </div>
+          <div class="feature-card">
+            <span class="feature-num">04</span>
+            <div class="feature-title">Đa nền tảng phần cứng từ một nhân C++20</div>
+            <div class="feature-desc">
+              Cùng một engine lõi được biên dịch tối ưu riêng cho <strong>NVIDIA CUDA</strong> (cuBLAS/Tensor Cores, kèm bản thử nghiệm Pascal/Volta/Maxwell), <strong>AMD HIP/ROCm</strong>, <strong>Intel Arc SYCL</strong> và <strong>Apple Silicon Metal</strong>.
+            </div>
+          </div>
+          <div class="feature-card span-2">
+            <span class="feature-num">05</span>
+            <div class="feature-title">Định dạng tối ưu <code>.strata</code> + GGUF &amp; Xác thực chữ ký số Ed25519</div>
+            <div class="feature-desc">
+              Hỗ trợ song song định dạng native <code>.strata</code> được đóng gói sẵn cho từng mức VRAM/RAM lẫn các bản lượng tử hóa GGUF phổ biến từ <strong>ISTA-DASLab</strong>, <strong>Unsloth</strong>, <strong>Gyro</strong>, <strong>Swift 1.5</strong> và <strong>NVFP4</strong>. Mọi gói engine tải về từ feed chính thức đều được xác minh <strong>SHA-256 và chữ ký số Ed25519</strong> trước khi chạy thử nghiệm (<em>test-start</em>).
+            </div>
+          </div>
+        </div>
+
+        <h3>Tổng quan Tech Stack</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Thành phần</th>
+                <th>Công nghệ sử dụng</th>
+                <th>Vai trò</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Inference Engine</strong></td>
+                <td><code>C++20</code>, <code>ggml</code>, CUDA 12/13, HIP/ROCm, SYCL, Metal, AVX-512/AVX2</td>
+                <td>Thực thi suy luận MoE, cache expert động, speculative decoding và đọc ảnh</td>
+              </tr>
+              <tr>
+                <td><strong>Control &amp; API Server</strong></td>
+                <td><code>Python 3.10+</code> (<code>strata_control</code>, <code>strata_cli</code>, <code>serve/</code>)</td>
+                <td>Tự nhận diện phần cứng, tải/xác minh model, phục vụ OpenAI/Anthropic/MCP API &amp; Web UI</td>
+              </tr>
+              <tr>
+                <td><strong>Desktop App</strong></td>
+                <td><code>Tauri</code>, <code>Node 24+</code>, <code>React 19</code>, <code>Vite</code>, <code>TypeScript</code></td>
+                <td>Trình cài đặt 1-click, Chat UI, Live Code Preview, quản lý model và thiết lập</td>
+              </tr>
+              <tr>
+                <td><strong>Phân phối &amp; Bảo mật</strong></td>
+                <td>Ed25519 signed feed, SHA-256, Docker, Cloudflare Tunnel, Tailscale</td>
+                <td>Cập nhật an toàn, đóng gói container GPU và mở truy cập từ xa có API Key</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 5 -->
+      <section class="section" id="model-phan-cung">
+        <div class="section-eyebrow">Phần 5</div>
+        <h2>Danh mục Mô hình &amp; Phần cứng hỗ trợ</h2>
+
+        <h3>Các dòng mô hình nổi bật</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mô hình</th>
+                <th>Phiên bản tiêu biểu</th>
+                <th>Dung lượng / RAM+VRAM</th>
+                <th>Ghi chú nổi bật</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Qwen4-35B-A3B</strong></td>
+                <td>Strata <code>Compact</code> · <code>Balanced</code> · <code>Ultra</code><br />Unsloth GGUF (<code>UD-Q4_K_XL</code>, <code>UD-IQ4_XS</code>…)</td>
+                <td>11,49 GB · 22,64 GB · 28,08 GB</td>
+                <td>Khởi chạy được từ GPU <strong>6 GB VRAM</strong> hoặc Mac <strong>16 GB</strong>; rất hợp Colab Free/Pro</td>
+              </tr>
+              <tr>
+                <td><strong>Qwen3.8-Flash-Next</strong></td>
+                <td>ISTA-DASLab (<code>Q2_0</code>, <code>IQ2_XS</code>, <code>IQ3_XXS</code>, <code>IQ3_S</code>)<br /><code>Coder IQ1_M</code> · Unsloth · Gyro</td>
+                <td>~32–55 GB (bản gốc)<br /><code>Coder</code>: shard 1 ~29,6 GB</td>
+                <td>Đa năng, đọc ảnh; bản <strong>Coder</strong> giữ 91% SWE-bench Verified &amp; 99% LiveCodeBench</td>
+              </tr>
+              <tr>
+                <td><strong>Inkling 2 Mini</strong></td>
+                <td>Strata <code>SQ-10</code> · <code>SQ-15</code> · <code>SQ-20</code><br />GSQ-RCO · Unsloth</td>
+                <td>10,47 GB · 14,35 GB · 19,37 GB</td>
+                <td>Cực gọn: <code>SQ-10</code> chạy 100% VRAM trên card 12 GB / T4, dùng DFlash 2 drafter</td>
+              </tr>
+              <tr>
+                <td><strong>Tencent Hy4-Flash</strong></td>
+                <td>Strata <code>SQ-64</code> · <code>SQ-96</code> · <code>SQ-128</code></td>
+                <td>64 / 96 / 128 GiB RAM<br />+ GPU 8–16 GiB</td>
+                <td>MoE cỡ lớn tối ưu cho workstation nhiều RAM, hỗ trợ Engram shard trên SSD &amp; DFly2</td>
+              </tr>
+              <tr>
+                <td><strong>Qwen3.6-35B-A3B &amp; Ornith-1.5-35B-A3B</strong></td>
+                <td>Unsloth (<code>UD-Q4_K_XL</code>, <code>UD-Q6_K_XL</code>, <code>Q8_0</code>)<br />Ornith (<code>Q4_K_M</code> → <code>Q8_0</code>)</td>
+                <td>~32–52 GB RAM</td>
+                <td>Dùng chung kiến trúc &amp; đường chạy tối ưu của Strata</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Ma trận phần cứng tương thích</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nhóm phần cứng</th>
+                <th>Backend / Gói</th>
+                <th>Trạng thái</th>
+                <th>Lưu ý quan trọng</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>NVIDIA GeForce RTX 20 / 30 / 40 / 50</strong></td>
+                <td>CUDA 13 / CUDA 12</td>
+                <td><span class="status-tag">Hỗ trợ chính</span></td>
+                <td>Gói CUDA 13 cần driver <code>&gt;= 580</code>; gói CUDA 12 cần driver <code>&gt;= 575.51</code></td>
+              </tr>
+              <tr>
+                <td><strong>NVIDIA DGX Spark (ARM64 Linux)</strong></td>
+                <td>CUDA Linux ARM64</td>
+                <td><span class="status-tag">Hỗ trợ chính</span></td>
+                <td>Dùng bản Terminal CLI (chưa có Desktop App ARM64)</td>
+              </tr>
+              <tr>
+                <td><strong>NVIDIA Tesla P100 / P40 / V100 · GTX 10 · Maxwell</strong></td>
+                <td>CUDA 12 / Source build</td>
+                <td><span class="status-tag exp">Thử nghiệm</span></td>
+                <td>P100/P40/V100 dùng gói CUDA 12; Maxwell (<code>sm_52</code>) tự build từ source</td>
+              </tr>
+              <tr>
+                <td><strong>AMD Radeon RX 7700–7900, RX 9060/9070, R9700, Strix Halo</strong></td>
+                <td>HIP / ROCm</td>
+                <td><span class="status-tag">Hỗ trợ chính</span></td>
+                <td>RX 6800/6900/6700 XT/6600 chạy nhánh <span class="status-tag exp">Thử nghiệm</span></td>
+              </tr>
+              <tr>
+                <td><strong>Intel Arc (Linux)</strong></td>
+                <td>SYCL</td>
+                <td><span class="status-tag">Hỗ trợ chính</span></td>
+                <td>Cần cài driver/compute runtime Linux và chuẩn bị file model</td>
+              </tr>
+              <tr>
+                <td><strong>Apple Silicon (M1 trở lên)</strong></td>
+                <td>Metal</td>
+                <td><span class="status-tag">Hỗ trợ chính</span></td>
+                <td>macOS 15+ (lưu ý prompt nhanh nhất trên macOS 26 do tính năng hệ thống)</td>
+              </tr>
+              <tr>
+                <td><strong>Google Colab (Free T4 / Pro L4, A100)</strong></td>
+                <td>CUDA 12/13 (headless)</td>
+                <td><span class="status-tag">Chạy tốt</span></td>
+                <td>Tránh cổng <code>8080</code> (Colab chiếm sẵn → dùng <code>8090</code>); đặt <code>STRATA_ALLOWED_HOSTS=".trycloudflare.com"</code> nếu tắt API Key</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 6 -->
+      <section class="section" id="gia-tri">
+        <div class="section-eyebrow">Phần 6</div>
+        <h2>Strata giúp ích được gì cho người dùng AI?</h2>
+        <div class="card-grid-3">
+          <div class="feature-card">
+            <span class="feature-num">1</span>
+            <div class="feature-title">Tiết kiệm chi phí API dài hạn</div>
+            <div class="feature-desc">
+              Chạy các mô hình lớn (35B MoE trở lên) miễn phí, không giới hạn lượt gọi và không lo hóa đơn token tăng vọt khi chạy agent hay refactor codebase lớn.
+            </div>
+          </div>
+          <div class="feature-card">
+            <span class="feature-num">2</span>
+            <div class="feature-title">Quyền riêng tư tuyệt đối</div>
+            <div class="feature-desc">
+              Mã nguồn nội bộ, tài liệu doanh nghiệp, dữ liệu khách hàng và hình ảnh cá nhân được xử lý hoàn toàn cục bộ trên máy của bạn — không gửi lên cloud bên thứ ba.
+            </div>
+          </div>
+          <div class="feature-card">
+            <span class="feature-num">3</span>
+            <div class="feature-title">Tận dụng phần cứng sẵn có</div>
+            <div class="feature-desc">
+              Phá bỏ rào cản phải mua GPU 48–80 GB đắt đỏ. Chỉ với card 6–12 GB VRAM, AMD, Intel Arc hoặc Mac M-series là bạn đã chạy được model cỡ lớn.
+            </div>
+          </div>
+          <div class="feature-card">
+            <span class="feature-num">4</span>
+            <div class="feature-title">Backend cho AI Coding Agents</div>
+            <div class="feature-desc">
+              Chỉ cần 1 lệnh <code>strata connect</code> để biến Strata thành nguồn não local cho <strong>Claude Code, Codex CLI, OpenCode, Cline, Hermes Agent, OpenClaw…</strong>
+            </div>
+          </div>
+          <div class="feature-card">
+            <span class="feature-num">5</span>
+            <div class="feature-title">Làm việc từ xa mọi thiết bị</div>
+            <div class="feature-desc">
+              Nhờ tích hợp sẵn Web UI, trang Monitor và Cloudflare Tunnel / Tailscale, bạn có thể để máy ở nhà (hoặc Colab) chạy model và truy cập mượt từ laptop/điện thoại.
+            </div>
+          </div>
+          <div class="feature-card">
+            <span class="feature-num">6</span>
+            <div class="feature-title">Dễ cho người mới, sâu cho DevOps</div>
+            <div class="feature-desc">
+              Người dùng phổ thông chỉ cần bấm cài Desktop App 1-click; kỹ sư AI có sẵn CLI <code>--no-tui</code>, Docker, autotune, benchmark, MCP và quyền tự build từ source.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 7 -->
+      <section class="section" id="bat-dau-nhanh">
+        <div class="section-eyebrow">Phần 7</div>
+        <h2>Bắt đầu nhanh với Strata</h2>
+        <p>Bạn có thể tải <a href="https://github.com/Niko1221/Strata/releases/latest" target="_blank" rel="noopener noreferrer">Desktop App tại GitHub Releases</a>, hoặc cài bản Terminal CLI bằng 1 dòng lệnh dưới đây:</p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>Linux / macOS (Terminal CLI)</span>
+            <button class="copy-btn" type="button" data-copy>Sao chép</button>
+          </div>
+          <pre><code>curl -fsSL --connect-timeout 15 --max-time 120 https://github.com/Niko1221/Strata/releases/latest/download/install.sh -o install.sh &amp;&amp; sh install.sh
+strata launch</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>Windows PowerShell (Terminal CLI)</span>
+            <button class="copy-btn" type="button" data-copy>Sao chép</button>
+          </div>
+          <pre><code>irm -TimeoutSec 120 https://github.com/Niko1221/Strata/releases/latest/download/install.ps1 | iex
+# Mở lại cửa sổ PowerShell mới, sau đó chạy:
+strata launch</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>Ví dụ chạy headless + mở Cloudflare Tunnel + kết nối Coding Tool</span>
+            <button class="copy-btn" type="button" data-copy>Sao chép</button>
+          </div>
+          <pre><code># 1. Xem trước kế hoạch (chưa tải file)
+strata launch --plan --family qwen4-35b-a3b --model Compact --context 32k --vision off
+
+# 2. Chạy server nền cổng 8090 kèm link Cloudflare Quick Tunnel &amp; API Key tự sinh
+strata launch --family qwen4-35b-a3b --model Compact --context 32k --vision off \
+              --tune skip --port 8090 --access cloudflare --yes --no-tui
+
+# 3. Xem API Key thật &amp; hướng dẫn nối vào Claude Code / OpenCode / Codex CLI
+strata launch --show-key
+strata connect</code></pre>
+        </div>
+
+        <div class="callout info">
+          <strong>Chạy trên Google Colab (Free &amp; Pro):</strong> Dùng ngay file notebook kèm theo trong bộ tài liệu DEVKIT AI: <code>DEVKIT_AI_Strata_Colab_Free_Pro_Cloudflare.ipynb</code> — đã cấu hình sẵn tự nhận diện GPU (T4 / L4 / A100), chọn cổng trống <code>8090</code> (tránh xung đột cổng <code>8080</code> của Colab), tự xử lý <code>STRATA_ALLOWED_HOSTS=".trycloudflare.com"</code> khi tắt API Key và tự build fallback nếu driver cũ hơn <code>575.51</code>.
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="footer">
+        <div><strong>DEVKIT AI</strong> — Tài liệu tổng hợp &amp; phân tích kỹ thuật về <strong>Strata</strong> (biên soạn ngày <code>19/12/2026</code>).</div>
+        <div class="footer-links">
+          <a href="https://github.com/Niko1221/Strata" target="_blank" rel="noopener noreferrer">GitHub: Niko1221/Strata</a>
+          <a href="https://github.com/Niko1221/Strata/blob/main/docs/HOW_IT_WORKS.md" target="_blank" rel="noopener noreferrer">HOW_IT_WORKS.md</a>
+          <a href="https://github.com/Niko1221/Strata/blob/main/docs/MODELS.md" target="_blank" rel="noopener noreferrer">MODELS.md</a>
+          <a href="https://github.com/Niko1221/Strata/blob/main/docs/INSTALL.md" target="_blank" rel="noopener noreferrer">INSTALL.md</a>
+          <a href="https://github.com/Niko1221/Strata/blob/main/docs/TERMINAL_LAUNCH.md" target="_blank" rel="noopener noreferrer">TERMINAL_LAUNCH.md</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const toggle = document.getElementById("themeToggle");
+      const savedTheme = localStorage.getItem("devkit-strata-theme");
+      if (savedTheme === "dark" || (!savedTheme && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        root.classList.add("dark");
+        toggle.textContent = "☀️ Sáng";
+      }
+
+      toggle.addEventListener("click", function () {
+        const isDark = root.classList.toggle("dark");
+        toggle.textContent = isDark ? "☀️ Sáng" : "🌙 Tối";
+        localStorage.setItem("devkit-strata-theme", isDark ? "dark" : "light");
+      });
+
+      // Reading progress bar
+      const progressBar = document.getElementById("progressBar");
+      function updateProgress() {
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+        progressBar.style.width = pct.toFixed(1) + "%";
+      }
+      window.addEventListener("scroll", updateProgress, { passive: true });
+      updateProgress();
+
+      // Sidebar scroll-spy
+      const tocLinks = Array.from(document.querySelectorAll(".toc-link"));
+      const sections = tocLinks
+        .map(function (link) {
+          const id = link.getAttribute("href").slice(1);
+          return document.getElementById(id);
+        })
+        .filter(Boolean);
+
+      if ("IntersectionObserver" in window && sections.length) {
+        const observer = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                const targetId = "#" + entry.target.id;
+                tocLinks.forEach(function (link) {
+                  link.classList.toggle("active", link.getAttribute("href") === targetId);
+                });
+              }
+            });
+          },
+          { rootMargin: "-20% 0px -65% 0px", threshold: 0.05 }
+        );
+        sections.forEach(function (sec) {
+          observer.observe(sec);
+        });
+      }
+
+      // Interactive Tabs
+      document.querySelectorAll("[data-tabs]").forEach(function (group) {
+        const buttons = group.querySelectorAll(".tab-btn");
+        const panels = group.querySelectorAll(".tab-panel");
+        buttons.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const name = btn.getAttribute("data-tab");
+            buttons.forEach(function (b) {
+              b.classList.toggle("active", b === btn);
+            });
+            panels.forEach(function (p) {
+              p.classList.toggle("active", p.getAttribute("data-panel") === name);
+            });
+          });
+        });
+      });
+
+      // Copy code buttons
+      document.querySelectorAll("[data-copy]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const block = btn.closest(".code-block");
+          const codeEl = block ? block.querySelector("pre code") : null;
+          if (!codeEl) return;
+          const text = codeEl.textContent || "";
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              const old = btn.textContent;
+              btn.textContent = "Đã chép ✓";
+              btn.classList.add("copied");
+              setTimeout(function () {
+                btn.textContent = old;
+                btn.classList.remove("copied");
+              }, 1600);
+            });
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
