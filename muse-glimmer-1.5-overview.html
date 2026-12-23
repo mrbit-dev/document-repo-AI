@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Muse Glimmer 1.5 (Meta 30B) — Tổng Quan Toàn Diện, Kiến Trúc, Benchmark &amp; Hướng Dẫn Chạy | DEVKIT AI</title>
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-muted: #eef2f9;
+      --border: #dde4f0;
+      --border-strong: #c5d1e5;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --accent: #4f46e5;
+      --accent-teal: #0d9488;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --success-text: #047857;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --warning-border: #fde68a;
+      --code-bg: #0f172a;
+      --code-header: #1e293b;
+      --code-border: #334155;
+      --code-text: #e2e8f0;
+      --code-muted: #94a3b8;
+      --inline-code-bg: #e8eef8;
+      --inline-code-text: #1e40af;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    html.dark {
+      --bg: #080c16;
+      --surface: #0f1626;
+      --surface-muted: #172138;
+      --border: #22304d;
+      --border-strong: #32466e;
+      --text: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --text-soft: #94a3b8;
+      --primary: #60a5fa;
+      --primary-hover: #93c5fd;
+      --primary-soft: rgba(59, 130, 246, 0.14);
+      --primary-border: rgba(96, 165, 250, 0.35);
+      --accent: #818cf8;
+      --accent-teal: #2dd4bf;
+      --success-soft: rgba(16, 185, 129, 0.12);
+      --success-border: rgba(52, 211, 153, 0.35);
+      --success-text: #6ee7b7;
+      --warning: #fbbf24;
+      --warning-soft: rgba(245, 158, 11, 0.12);
+      --warning-border: rgba(245, 158, 11, 0.32);
+      --code-bg: #04070f;
+      --code-header: #0d1424;
+      --code-border: #1f2c47;
+      --code-text: #e2e8f0;
+      --code-muted: #94a3b8;
+      --inline-code-bg: #18243d;
+      --inline-code-text: #93c5fd;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.38);
+      --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.48);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.68;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--primary); text-decoration: none; font-weight: 500; }
+    a:hover { text-decoration: underline; }
+
+    code:not(pre code) {
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      background: var(--inline-code-bg);
+      color: var(--inline-code-text);
+      padding: 0.14em 0.44em;
+      border-radius: 5px;
+      word-break: break-word;
+    }
+
+    /* Sticky Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .brand-meta { display: flex; flex-direction: column; line-height: 1.25; }
+    .brand-title { font-weight: 700; font-size: 14.5px; color: var(--text); }
+    .brand-sub { font-size: 11.5px; color: var(--text-soft); }
+
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-muted); text-decoration: none; }
+
+    .progress-track { height: 3px; width: 100%; background: transparent; overflow: hidden; }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent), var(--accent-teal));
+      transition: width 0.08s linear;
+    }
+
+    /* Layout */
+    .layout {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sidebar-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-soft);
+      margin: 0 0 12px 10px;
+    }
+
+    .toc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+    .toc-link {
+      display: flex;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border-left: 2.5px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .toc-link:hover { background: var(--surface-muted); color: var(--text); text-decoration: none; }
+    .toc-link.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-left-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sidebar-footer strong { color: var(--text-muted); }
+
+    /* Main */
+    .main { max-width: 920px; min-width: 0; display: flex; flex-direction: column; gap: 28px; }
+
+    /* Hero */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 36px 34px 30px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--accent), var(--accent-teal));
+    }
+
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+    .pill.neutral { background: var(--surface-muted); color: var(--text-muted); border-color: var(--border); }
+    .pill.success { background: var(--success-soft); color: var(--success-text); border-color: var(--success-border); }
+
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(1.75rem, 3.1vw, 2.35rem);
+      line-height: 1.22;
+      letter-spacing: -0.025em;
+    }
+    .hero-lead {
+      margin: 0 0 24px;
+      font-size: 16px;
+      line-height: 1.68;
+      color: var(--text-muted);
+      max-width: 72ch;
+    }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .kpi-card {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 15px;
+    }
+    .kpi-value { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; color: var(--primary); line-height: 1.25; }
+    .kpi-label { margin-top: 4px; font-size: 12px; color: var(--text-soft); line-height: 1.4; }
+
+    /* Sections */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 30px;
+      box-shadow: var(--shadow-sm);
+    }
+    .section-eyebrow {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin: 0 0 6px;
+    }
+    .section h2 { margin: 0 0 14px; font-size: 1.45rem; line-height: 1.3; letter-spacing: -0.02em; }
+    .section h3 { margin: 22px 0 10px; font-size: 1.08rem; }
+    .section p { margin: 0 0 13px; color: var(--text-muted); }
+    .section p:last-child { margin-bottom: 0; }
+    .section ul { margin: 8px 0 14px; padding-left: 20px; color: var(--text-muted); }
+    .section li { margin-bottom: 6px; }
+
+    /* Callouts */
+    .callout {
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin: 16px 0;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+      border-top: 1px solid var(--primary-border);
+      border-right: 1px solid var(--primary-border);
+      border-bottom: 1px solid var(--primary-border);
+      font-size: 14px;
+      color: var(--text);
+    }
+    .callout.warning {
+      border-left-color: var(--warning);
+      background: var(--warning-soft);
+      border-color: var(--warning-border);
+      border-left-width: 4px;
+    }
+
+    /* Grids & Cards */
+    .meta-grid, .card-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 16px 0; }
+    .card-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 16px 0; }
+
+    .meta-card, .feature-card {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .meta-card-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-soft);
+      margin-bottom: 6px;
+    }
+    .meta-card-body { font-size: 14px; color: var(--text); line-height: 1.55; }
+
+    .feature-card { display: flex; flex-direction: column; gap: 7px; }
+    .feature-card.span-2 { grid-column: span 2; }
+    .feature-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+    }
+    .feature-title { font-weight: 700; font-size: 14.5px; color: var(--text); line-height: 1.35; }
+    .feature-desc { font-size: 13.5px; color: var(--text-muted); line-height: 1.58; }
+
+    /* SVG Diagram */
+    .diagram-wrap {
+      margin: 18px 0 22px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      overflow-x: auto;
+    }
+    .diagram-caption { margin-top: 10px; font-size: 12.5px; color: var(--text-soft); text-align: center; }
+
+    /* Benchmark Visual Bars */
+    .bench-list { display: flex; flex-direction: column; gap: 14px; margin: 16px 0 20px; }
+    .bench-item {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 13px 16px;
+    }
+    .bench-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .bench-name { font-weight: 700; font-size: 13.8px; color: var(--text); }
+    .bench-scores { font-size: 12px; font-family: var(--font-mono); color: var(--text-soft); }
+    .bench-row { display: grid; grid-template-columns: 148px 1fr 48px; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+    .bench-row:last-child { margin-bottom: 0; }
+    .bench-label { color: var(--text-muted); font-weight: 600; }
+    .bar-bg { height: 9px; border-radius: 999px; background: var(--border); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .bar-fill.mg15 { background: linear-gradient(90deg, var(--primary), var(--accent)); }
+    .bar-fill.qwen { background: #0d9488; }
+    .bar-fill.mg10 { background: #94a3b8; }
+    .bench-val { text-align: right; font-family: var(--font-mono); font-weight: 700; color: var(--text); }
+
+    /* Tabs */
+    .tabs { margin-top: 14px; }
+    .tab-bar { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 16px; }
+    .tab-btn {
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .tab-panel { display: none; background: var(--surface-muted); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+    .tab-panel h3 { margin-top: 0; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin: 14px 0 18px; border: 1px solid var(--border); border-radius: 11px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; background: var(--surface); }
+    thead { background: var(--surface-muted); }
+    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-weight: 700; font-size: 12.5px; color: var(--text); white-space: nowrap; }
+    td { color: var(--text-muted); }
+    tbody tr:last-child td { border-bottom: none; }
+    .badge-ok {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--success-soft);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+      white-space: nowrap;
+    }
+    .badge-warn {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--warning-soft);
+      color: var(--warning);
+      border: 1px solid var(--warning-border);
+      white-space: nowrap;
+    }
+
+    /* Code Blocks */
+    .code-block { margin: 14px 0; border-radius: 11px; overflow: hidden; border: 1px solid var(--code-border); background: var(--code-bg); }
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: var(--code-header);
+      border-bottom: 1px solid var(--code-border);
+      font-size: 12px;
+      color: var(--code-muted);
+      font-family: var(--font-mono);
+    }
+    .copy-btn {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--code-border);
+      background: transparent;
+      color: var(--code-text);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.08); }
+    .copy-btn.copied { border-color: #34d399; color: #34d399; }
+    pre { margin: 0; padding: 14px 16px; overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.55; color: var(--code-text); }
+
+    /* Footer */
+    .footer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 26px;
+      font-size: 13px;
+      color: var(--text-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .footer strong { color: var(--text); }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; padding-top: 20px; }
+      .sidebar { position: static; }
+      .toc-list { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+      .toc-link { border-left: none; border: 1px solid var(--border); font-size: 12.5px; padding: 5px 10px; }
+      .toc-link.active { border-color: var(--primary); }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .card-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .hero { padding: 26px 20px 22px; }
+      .section { padding: 22px 18px; }
+      .meta-grid, .card-grid-2, .card-grid-3, .kpi-grid { grid-template-columns: 1fr; }
+      .feature-card.span-2 { grid-column: span 1; }
+      .bench-row { grid-template-columns: 112px 1fr 42px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">DA</div>
+        <div class="brand-meta">
+          <span class="brand-title">Muse Glimmer 1.5 — Tổng Quan Toàn Diện</span>
+          <span class="brand-sub">DEVKIT AI · Meta Superintelligence Labs · Apache 2.0</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a class="btn" href="https://ollama.com/library/muse-glimmer-1.5" target="_blank" rel="noopener noreferrer">Ollama Page ↗</a>
+        <button class="btn" id="themeToggle" type="button" aria-label="Đổi giao diện sáng tối">🌙 Tối</button>
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Mục lục tài liệu">
+      <div class="sidebar-label">Mục lục</div>
+      <ul class="toc-list" id="tocList">
+        <li><a class="toc-link active" href="#tong-quan">1. Muse Glimmer 1.5 là gì?</a></li>
+        <li><a class="toc-link" href="#kien-truc">2. Kiến trúc &amp; Công nghệ lõi</a></li>
+        <li><a class="toc-link" href="#benchmark">3. So sánh Benchmark</a></li>
+        <li><a class="toc-link" href="#runtime">4. So sánh Engine chạy model</a></li>
+        <li><a class="toc-link" href="#phan-cung">5. Yêu cầu phần cứng &amp; Cloud</a></li>
+        <li><a class="toc-link" href="#ung-dung">6. Ứng dụng &amp; Giá trị thực tế</a></li>
+        <li><a class="toc-link" href="#bat-dau">7. Bắt đầu nhanh &amp; Notebook</a></li>
+      </ul>
+      <div class="sidebar-footer">
+        <div><strong>Nhà phát triển:</strong> Meta</div>
+        <div><strong>Ra mắt:</strong> 18/12/2026</div>
+        <div><strong>Giấy phép:</strong> Apache 2.0</div>
+        <div><strong>Tổng hợp:</strong> 22/12/2026</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- Hero -->
+      <section class="hero" id="top">
+        <div class="hero-badges">
+          <span class="pill">Meta · 18/12/2026</span>
+          <span class="pill success">Apache 2.0 · Open-Weights</span>
+          <span class="pill neutral">30B Dense · Vision · Tools · Thinking</span>
+        </div>
+        <h1>Muse Glimmer 1.5 — Mô Hình Mã Nguồn Mở 30B Đa Phương Thức, Context 1M Cho Coding &amp; AI Agents</h1>
+        <p class="hero-lead">
+          Tổng quan toàn diện về <strong>Muse Glimmer 1.5</strong> do <strong>Meta Superintelligence Labs</strong> phát hành: bước nhảy vọt về năng lực lập trình và điều khiển agent ở phân khúc 30B, chạy cục bộ gọn trên <strong>1 GPU 24 GB VRAM</strong> hoặc <strong>Mac 32 GB</strong>, hỗ trợ <strong>ảnh + chữ</strong>, <strong>1 triệu token ngữ cảnh</strong> và <strong>DFlash-2 speculative decoding</strong>.
+        </p>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-value">~30B Dense</div>
+            <div class="kpi-label">~29,6B tham số + ViT-G/14 1,8B (~19 GB ở 4-bit)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-value">1M Tokens</div>
+            <div class="kpi-label">Cửa sổ ngữ cảnh gốc lên đến 1 triệu token</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-value">74,1%</div>
+            <div class="kpi-label">DeepSWE v1.1 (vượt Qwen4-35B-A3B 63,0%)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-value">Apache 2.0</div>
+            <div class="kpi-label">Tự do thương mại, chỉnh sửa &amp; self-host</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 1 -->
+      <section class="section" id="tong-quan">
+        <div class="section-eyebrow">Phần 1</div>
+        <h2>Muse Glimmer 1.5 là gì? Ai phát hành?</h2>
+        <p>
+          <strong>Muse Glimmer 1.5</strong> là mô hình ngôn ngữ đa phương thức mã nguồn mở (open-weights) cỡ <strong>30 tỷ tham số (Dense)</strong> do <strong>Meta Superintelligence Labs</strong> công bố ngày <strong>18/12/2026</strong> dưới giấy phép mở hoàn toàn <strong>Apache 2.0</strong>. Model được thiết kế chuyên biệt cho <strong>AI Coding Agents</strong>, tự động hóa đa bước (agentic tool calling) và xử lý tài liệu/mã nguồn siêu dài ngay trên phần cứng cục bộ.
+        </p>
+
+        <div class="meta-grid">
+          <div class="meta-card">
+            <div class="meta-card-title">Đơn vị phát hành &amp; Ngày ra mắt</div>
+            <div class="meta-card-body">
+              <strong>Meta Superintelligence Labs</strong> — phát hành công khai ngày <strong>18/12/2026</strong> trên <code>dev.meta.ai</code>, Hugging Face (<code>meta-models/Muse-Glimmer-1.5-30B</code>) và thư viện <strong>Ollama</strong> (đạt hơn 74,3K lượt tải chỉ sau 2 ngày).
+            </div>
+          </div>
+          <div class="meta-card">
+            <div class="meta-card-title">Định vị khác biệt</div>
+            <div class="meta-card-body">
+              Thuộc nhóm <strong>sub-40B chạy trên 1 GPU phổ thông (24 GB VRAM / Mac 32 GB)</strong> nhưng đạt điểm agentic coding &amp; terminal automation vượt xa bản 1.0 và vượt trội đáng kể so với nhiều model lớn hơn cùng phân khúc.
+            </div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Điểm đáng nhớ về <code>reasoning_effort</code>:</strong> Muse Glimmer 1.5 hỗ trợ 4 mức độ suy luận: <code>low</code>, <code>medium</code>, <code>high</code> và <code>xhigh</code> (mặc định). Khi dùng cho chat nhanh hoặc trên GPU băng thông thấp, hãy hạ về <code>low</code> hoặc <code>medium</code> để tăng tốc độ phản hồi rõ rệt.
+        </div>
+      </section>
+
+      <!-- Section 2 -->
+      <section class="section" id="kien-truc">
+        <div class="section-eyebrow">Phần 2</div>
+        <h2>Kiến trúc &amp; Công nghệ lõi</h2>
+        <p>
+          Thay vì dùng MoE (Mixture-of-Experts), Muse Glimmer 1.5 chọn kiến trúc <strong>Dense Causal Transformer (~29,6B tham số)</strong> kết hợp bộ mã hóa thị giác tích hợp sẵn và mô hình dự đoán đi kèm <strong>DFlash-2</strong> để giữ chất lượng lập luận nhất quán ở mọi tác vụ coding phức tạp.
+        </p>
+
+        <!-- Inline SVG Architecture Diagram -->
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 820 264" width="100%" role="img" aria-label="Sơ đồ kiến trúc Muse Glimmer 1.5" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="metaGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#2563eb" />
+                <stop offset="100%" stop-color="#4f46e5" />
+              </linearGradient>
+              <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+              </marker>
+            </defs>
+
+            <!-- Inputs -->
+            <rect x="20" y="26" width="185" height="92" rx="11" fill="#1e293b" />
+            <text x="112" y="54" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="800" fill="#f8fafc">ĐẦU VÀO ĐA PHƯƠNG THỨC</text>
+            <text x="112" y="75" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.5" fill="#93c5fd">Text · Code · Ảnh · Video</text>
+            <text x="112" y="96" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" fill="#cbd5e1">Vision Encoder: ViT-G/14 (~1,8B)</text>
+
+            <line x1="208" y1="72" x2="238" y2="72" stroke="#2563eb" stroke-width="2" marker-end="url(#arrBlue)" />
+
+            <!-- Core 52-Layer Decoder -->
+            <rect x="242" y="18" width="336" height="148" rx="13" fill="url(#metaGrad)" />
+            <text x="410" y="46" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="800" fill="#ffffff">LÕI DENSE TRANSFORMER (~29,6B · 52 LAYERS)</text>
+            <rect x="260" y="60" width="300" height="26" rx="6" fill="rgba(255,255,255,0.18)" />
+            <text x="410" y="77" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff">39 lớp Sliding-Window Attention (tiết kiệm KV Cache)</text>
+            <rect x="260" y="94" width="300" height="26" rx="6" fill="rgba(255,255,255,0.18)" />
+            <text x="410" y="111" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff">13 lớp Full-Attention xen kẽ (nhớ ngữ cảnh 1M)</text>
+            <rect x="260" y="128" width="300" height="26" rx="6" fill="rgba(255,255,255,0.26)" />
+            <text x="410" y="145" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">QAD INT4 / NVFP4 (~19 GB) · Tool Calling · Thinking</text>
+
+            <line x1="582" y1="92" x2="612" y2="92" stroke="#2563eb" stroke-width="2" marker-end="url(#arrBlue)" />
+
+            <!-- Output / Agent -->
+            <rect x="616" y="26" width="184" height="132" rx="11" fill="#0f766e" />
+            <text x="708" y="54" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="800" fill="#ffffff">ĐẦU RA AGENT</text>
+            <text x="708" y="77" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.3" fill="#d1fae5">Reasoning Traces</text>
+            <text x="708" y="97" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.3" fill="#d1fae5">(low / med / high / xhigh)</text>
+            <text x="708" y="120" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.3" fill="#ffffff" font-weight="600">Claude Code · OpenCode</text>
+            <text x="708" y="140" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.3" fill="#ffffff" font-weight="600">Hermes · OpenClaw · Cline</text>
+
+            <!-- DFlash-2 Box -->
+            <rect x="242" y="190" width="336" height="56" rx="10" fill="rgba(79,70,229,0.12)" stroke="#4f46e5" stroke-width="1.4" />
+            <text x="410" y="213" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12.5" font-weight="800" fill="#4f46e5">DFlash-2 Speculative Drafter (~2,8B · 5 layers)</text>
+            <text x="410" y="232" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.3" fill="#475569">Đoán trước nhiều token rồi model 30B kiểm chứng 1 lượt → tăng mạnh tok/s</text>
+
+            <line x1="410" y1="188" x2="410" y2="169" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrBlue)" />
+          </svg>
+          <div class="diagram-caption">Kiến trúc tổng thể của Meta Muse Glimmer 1.5: 52 lớp hybrid attention, ViT-G/14 1,8B và DFlash-2 drafter.</div>
+        </div>
+
+        <div class="card-grid-2">
+          <div class="feature-card">
+            <span class="feature-num">01</span>
+            <div class="feature-title">Hybrid Attention (39 Sliding-Window + 13 Full)</div>
+            <div class="feature-desc">
+              Xen kẽ 39 lớp chú ý cửa sổ trượt và 13 lớp full-attention giúp giảm mạnh lượng KV Cache so với full-attention thuần túy, cho phép mở cửa sổ ngữ cảnh gốc tới <strong>1 triệu token</strong>.
+            </div>
+          </div>
+          <div class="feature-card">
+            <span class="feature-num">02</span>
+            <div class="feature-title">Đa phương thức gốc (ViT-G/14 ~1,8B)</div>
+            <div class="feature-desc">
+              Đọc trực tiếp ảnh chụp màn hình lỗi giao diện, biểu đồ, tài liệu PDF/ảnh và video — rất hữu ích khi nối với agent kiểm thử UI hoặc sửa lỗi frontend.
+            </div>
+          </div>
+          <div class="feature-card">
+            <span class="feature-num">03</span>
+            <div class="feature-title">Quantization-Aware Distillation (INT4 / NVFP4)</div>
+            <div class="feature-desc">
+              Meta huấn luyện chưng cất nhận biết lượng tử hóa ngay từ đầu, giúp bản 4-bit (~19 GB) giữ gần như nguyên vẹn độ chính xác so với trọng số gốc.
+            </div>
+          </div>
+          <div class="feature-card">
+            <span class="feature-num">04</span>
+            <div class="feature-title">DFlash-2 Speculative Decoding (~2,8B)</div>
+            <div class="feature-desc">
+              Đi kèm model drafter 5 lớp <code>DFlash-2</code> giúp tăng tốc sinh token đáng kể trên các engine hỗ trợ (<code>muse-inference</code>, <code>llama.cpp</code>, <code>vLLM</code>, <code>SGLang</code>) mà không đổi chất lượng đầu ra.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3 -->
+      <section class="section" id="benchmark">
+        <div class="section-eyebrow">Phần 3</div>
+        <h2>So sánh Benchmark chính thức</h2>
+        <p>
+          Số liệu công bố trên trang chính thức Ollama so sánh <strong>Muse Glimmer 1.5 (30B Dense)</strong> với tiền nhiệm <strong>Muse Glimmer 1.0</strong> và đối thủ trực tiếp <strong>Qwen4-35B-A3B (MoE)</strong>:
+        </p>
+
+        <div class="bench-list">
+          <div class="bench-item">
+            <div class="bench-head">
+              <span class="bench-name">DeepSWE v1.1 (Kỹ nghệ phần mềm &amp; sửa bug repo)</span>
+              <span class="bench-scores">Cao hơn là tốt hơn (%)</span>
+            </div>
+            <div class="bench-row"><span class="bench-label">Muse Glimmer 1.5</span><div class="bar-bg"><div class="bar-fill mg15" style="width:74.1%"></div></div><span class="bench-val">74.1</span></div>
+            <div class="bench-row"><span class="bench-label">Qwen4-35B-A3B</span><div class="bar-bg"><div class="bar-fill qwen" style="width:63.0%"></div></div><span class="bench-val">63.0</span></div>
+            <div class="bench-row"><span class="bench-label">Muse Glimmer 1.0</span><div class="bar-bg"><div class="bar-fill mg10" style="width:4.4%"></div></div><span class="bench-val">4.4</span></div>
+          </div>
+
+          <div class="bench-item">
+            <div class="bench-head">
+              <span class="bench-name">AutomationBench-AA (Tự động hóa tác vụ đa bước)</span>
+              <span class="bench-scores">Cao hơn là tốt hơn (%)</span>
+            </div>
+            <div class="bench-row"><span class="bench-label">Muse Glimmer 1.5</span><div class="bar-bg"><div class="bar-fill mg15" style="width:65.0%"></div></div><span class="bench-val">65.0</span></div>
+            <div class="bench-row"><span class="bench-label">Qwen4-35B-A3B</span><div class="bar-bg"><div class="bar-fill qwen" style="width:57.9%"></div></div><span class="bench-val">57.9</span></div>
+            <div class="bench-row"><span class="bench-label">Muse Glimmer 1.0</span><div class="bar-bg"><div class="bar-fill mg10" style="width:6.8%"></div></div><span class="bench-val">6.8</span></div>
+          </div>
+
+          <div class="bench-item">
+            <div class="bench-head">
+              <span class="bench-name">Terminal-Bench 4.1-AA (Thao tác CLI &amp; hệ thống)</span>
+              <span class="bench-scores">Cao hơn là tốt hơn (%)</span>
+            </div>
+            <div class="bench-row"><span class="bench-label">Muse Glimmer 1.5</span><div class="bar-bg"><div class="bar-fill mg15" style="width:34.9%"></div></div><span class="bench-val">34.9</span></div>
+            <div class="bench-row"><span class="bench-label">Qwen4-35B-A3B</span><div class="bar-bg"><div class="bar-fill qwen" style="width:21.2%"></div></div><span class="bench-val">21.2</span></div>
+            <div class="bench-row"><span class="bench-label">Muse Glimmer 1.0</span><div class="bar-bg"><div class="bar-fill mg10" style="width:0.5%"></div></div><span class="bench-val">0.5</span></div>
+          </div>
+
+          <div class="bench-item">
+            <div class="bench-head">
+              <span class="bench-name">OSWorld v2.1 (Điều khiển máy tính &amp; giao diện)</span>
+              <span class="bench-scores">Cao hơn là tốt hơn (%)</span>
+            </div>
+            <div class="bench-row"><span class="bench-label">Muse Glimmer 1.5</span><div class="bar-bg"><div class="bar-fill mg15" style="width:32.1%"></div></div><span class="bench-val">32.1</span></div>
+            <div class="bench-row"><span class="bench-label">Qwen4-35B-A3B</span><div class="bar-bg"><div class="bar-fill qwen" style="width:17.2%"></div></div><span class="bench-val">17.2</span></div>
+            <div class="bench-row"><span class="bench-label">Muse Glimmer 1.0</span><div class="bar-bg"><div class="bar-fill mg10" style="width:1.9%"></div></div><span class="bench-val">1.9</span></div>
+          </div>
+
+          <div class="bench-item">
+            <div class="bench-head">
+              <span class="bench-name">Artificial Analysis Intelligence Index &amp; HLE Diamond-AA</span>
+              <span class="bench-scores">Chỉ số tổng hợp</span>
+            </div>
+            <div class="bench-row"><span class="bench-label">AA Index (MG 1.5 / Q4)</span><div class="bar-bg"><div class="bar-fill mg15" style="width:68%"></div></div><span class="bench-val">34 vs 25</span></div>
+            <div class="bench-row"><span class="bench-label">HLE Diamond (MG 1.5 / Q4)</span><div class="bar-bg"><div class="bar-fill mg15" style="width:49.4%"></div></div><span class="bench-val">24.7 vs 11.1</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4 -->
+      <section class="section" id="runtime">
+        <div class="section-eyebrow">Phần 4</div>
+        <h2>So sánh các Engine chạy Muse Glimmer 1.5</h2>
+        <p>Chọn đúng runtime quyết định rất lớn đến tốc độ sinh token và độ tiện lợi khi nối vào các công cụ lập trình AI:</p>
+
+        <div class="tabs" data-tabs>
+          <div class="tab-bar" role="tablist">
+            <button class="tab-btn active" type="button" role="tab" data-tab="ollama">🦙 Ollama</button>
+            <button class="tab-btn" type="button" role="tab" data-tab="museinf">⚡ Meta muse-inference</button>
+            <button class="tab-btn" type="button" role="tab" data-tab="llamacpp">🔧 llama.cpp</button>
+            <button class="tab-btn" type="button" role="tab" data-tab="vllm">🚀 vLLM &amp; SGLang</button>
+          </div>
+
+          <div class="tab-panel active" data-panel="ollama">
+            <h3>Ollama — Dễ nhất &amp; Cắm thẳng Claude Code</h3>
+            <ul>
+              <li><strong>Ưu điểm:</strong> Cài 1 dòng, tự tải bản 19 GB (`ollama run muse-glimmer-1.5`), hỗ trợ sẵn cả <strong>OpenAI API (<code>/v1</code>)</strong> lẫn <strong>Anthropic API</strong> và lệnh <code>ollama launch claude / opencode / hermes / openclaw</code>.</li>
+              <li><strong>Hợp nhất với:</strong> <strong>Google Colab Pro (L4 / A100)</strong>, RTX 4090 / 5090, Mac 32 GB+.</li>
+              <li><strong>Lưu ý:</strong> Chưa bật sẵn drafter DFlash-2; nên truyền <code>reasoning_effort: "low"</code> hoặc <code>"medium"</code> nếu muốn phản hồi nhanh hơn.</li>
+            </ul>
+          </div>
+
+          <div class="tab-panel" data-panel="museinf">
+            <h3>Meta <code>muse-inference</code> — Tối ưu gốc + DFlash-2</h3>
+            <ul>
+              <li><strong>Ưu điểm:</strong> Gói Python chính chủ của Meta (<code>pip install muse-inference</code>), hỗ trợ gốc <strong>DFlash-2 speculative decoding</strong> và nhân chú ý tối ưu cho ExecuTorch.</li>
+              <li><strong>Yêu cầu khắt khe:</strong> NVIDIA Linux cần <strong>CUDA 13.2+</strong> (glibc 2.34+, Python 3.11+); macOS cần Apple Silicon <strong>macOS 26.2+</strong>; AMD cần ROCm 10.0.</li>
+              <li><strong>Lưu ý:</strong> Phục vụ OpenAI API (<code>muse-inference serve</code>).</li>
+            </ul>
+          </div>
+
+          <div class="tab-panel" data-panel="llamacpp">
+            <h3><code>llama.cpp</code> (<code>llama-server</code>) — Kiểm soát sâu phần cứng</h3>
+            <ul>
+              <li><strong>Ưu điểm:</strong> Chạy bản GGUF của Unsloth (<code>unsloth/Muse-Glimmer-1.5-30B-GGUF</code>, ví dụ <code>UD-Q4_K_XL</code>), tùy biến chi tiết <code>tensor-split</code>, KV cache và hỗ trợ drafter GGUF.</li>
+              <li><strong>Hợp nhất với:</strong> Máy cấu hình lai GPU+CPU hoặc người muốn tối ưu từng GB VRAM.</li>
+            </ul>
+          </div>
+
+          <div class="tab-panel" data-panel="vllm">
+            <h3><code>vLLM</code> &amp; <code>SGLang</code> — Chuẩn Production / Multi-user</h3>
+            <ul>
+              <li><strong>Ưu điểm:</strong> Quản lý KV Cache PagedAttention cực tốt cho ngữ cảnh 128K–1M, hỗ trợ <code>NVFP4</code> trên Blackwell, throughput rất cao khi nhiều người dùng gọi song song.</li>
+              <li><strong>Hợp nhất với:</strong> Server doanh nghiệp, GPU L40S / A100 / H100 / B200.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 5 -->
+      <section class="section" id="phan-cung">
+        <div class="section-eyebrow">Phần 5</div>
+        <h2>Yêu cầu phần cứng &amp; Hiệu năng thực tế (Local &amp; Cloud)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Môi trường / GPU</th>
+                <th>VRAM / RAM</th>
+                <th>Đánh giá</th>
+                <th>Khuyến nghị cấu hình</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Google Colab Pro+ (`A100` 40/80 GB)</strong></td>
+                <td>40–80 GB HBM2e</td>
+                <td><span class="badge-ok">Rất nhanh</span></td>
+                <td>Chạy 1 GPU duy nhất, băng thông ~1.555–2.039 GB/s; context <code>128K–256K</code>, <code>KV = q8_0</code></td>
+              </tr>
+              <tr>
+                <td><strong>Google Colab Pro (`L4` 24 GB)</strong></td>
+                <td>24 GB GDDR6</td>
+                <td><span class="badge-ok">Mượt &amp; hợp lý</span></td>
+                <td>Vừa gọn 1 GPU (~19 GB), context <code>32K–64K</code>, <code>KV = q8_0</code> hoặc <code>q4_0</code></td>
+              </tr>
+              <tr>
+                <td><strong>PC cá nhân (RTX 4090 / 5090 / RX 7900 XTX)</strong></td>
+                <td>24–32 GB VRAM</td>
+                <td><span class="badge-ok">Rất nhanh</span></td>
+                <td>Chạy cục bộ bằng Ollama, <code>muse-inference</code> hoặc <code>llama.cpp</code></td>
+              </tr>
+              <tr>
+                <td><strong>Apple Silicon Mac (M1/M2/M3/M4)</strong></td>
+                <td>32 GB+ Unified</td>
+                <td><span class="badge-ok">Chạy tốt</span></td>
+                <td>Dùng bản 4-bit (~19 GB) trên Ollama hoặc <code>muse-inference</code> (macOS 26.2+)</td>
+              </tr>
+              <tr>
+                <td><strong>Kaggle miễn phí (`GPU T4 x2`)</strong></td>
+                <td>2×15 GB = 30 GB</td>
+                <td><span class="badge-warn">Chậm hơn L4/A100</span></td>
+                <td>Chạy được nhưng Dense 30B + băng thông T4 thấp (~320 GB/s) + chia 2 GPU qua PCIe; nên hạ <code>reasoning_effort=low</code></td>
+              </tr>
+              <tr>
+                <td><strong>Google Colab Free (`T4` 15 GB)</strong></td>
+                <td>15 GB VRAM / 12,7 GB RAM</td>
+                <td><span class="badge-warn">Không khuyến nghị</span></td>
+                <td>Model ~19 GB lớn hơn VRAM T4; trên Colab Free nên ưu tiên <code>Qwen4-35B-A3B</code> (MoE) trên Strata</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 6 -->
+      <section class="section" id="ung-dung">
+        <div class="section-eyebrow">Phần 6</div>
+        <h2>Muse Glimmer 1.5 giúp ích được gì cho người dùng AI?</h2>
+        <div class="card-grid-3">
+          <div class="feature-card">
+            <span class="feature-num">1</span>
+            <div class="feature-title">Lập trình &amp; sửa bug cấp độ repo</div>
+            <div class="feature-desc">
+              Đạt <strong>74,1% DeepSWE v1.1</strong> — đủ sức đọc cả thư mục dự án, lên kế hoạch chỉnh sửa nhiều file, chạy test và tự sửa lỗi trong Claude Code / OpenCode.
+            </div>
+          </div>
+          <div class="feature-card">
+            <span class="feature-num">2</span>
+            <div class="feature-title">Tự động hóa Terminal &amp; Desktop</div>
+            <div class="feature-desc">
+              Điểm <strong>Terminal-Bench 34,9%</strong> và <strong>OSWorld 32,1%</strong> vượt trội giúp agent thao tác dòng lệnh, đọc log và điều khiển công cụ chính xác hơn hẳn.
+            </div>
+          </div>
+          <div class="feature-card">
+            <span class="feature-num">3</span>
+            <div class="feature-title">Đọc ảnh lỗi UI &amp; tài liệu dài 1M</div>
+            <div class="feature-desc">
+              Vừa xem screenshot giao diện/biểu đồ (nhờ ViT-G/14), vừa nạp tài liệu kỹ thuật hoặc codebase cực dài trong một phiên làm việc duy nhất.
+            </div>
+          </div>
+          <div class="feature-card">
+            <span class="feature-num">4</span>
+            <div class="feature-title">Tiết kiệm chi phí &amp; Bảo mật 100%</div>
+            <div class="feature-desc">
+              Giấy phép <strong>Apache 2.0</strong> cho phép doanh nghiệp và cá nhân self-host hoàn toàn miễn phí, không lo rò rỉ mã nguồn nội bộ ra ngoài.
+            </div>
+          </div>
+          <div class="feature-card">
+            <span class="feature-num">5</span>
+            <div class="feature-title">Điều chỉnh độ sâu suy luận linh hoạt</div>
+            <div class="feature-desc">
+              Tùy chọn <code>low / medium / high / xhigh</code> giúp cân bằng giữa tốc độ phản hồi tức thì (hỏi đáp nhanh) và suy luận sâu (debug/kiến trúc).
+            </div>
+          </div>
+          <div class="feature-card">
+            <span class="feature-num">6</span>
+            <div class="feature-title">Hệ sinh thái sẵn sàng ngay ngày đầu</div>
+            <div class="feature-desc">
+              Có sẵn trên Ollama, Hugging Face (Unsloth GGUF), <code>muse-inference</code>, vLLM, SGLang và tích hợp 1 lệnh với 4 AI Coding Agents phổ biến nhất.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 7 -->
+      <section class="section" id="bat-dau">
+        <div class="section-eyebrow">Phần 7</div>
+        <h2>Bắt đầu nhanh &amp; Bộ Notebook DEVKIT AI</h2>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>Chạy cục bộ với Ollama (Windows / macOS / Linux)</span>
+            <button class="copy-btn" type="button" data-copy>Sao chép</button>
+          </div>
+          <pre><code># 1. Tải và chat trực tiếp (cần Ollama bản mới nhất)
+ollama run muse-glimmer-1.5
+
+# 2. Chạy thẳng với AI Coding Agents
+ollama launch claude --model muse-glimmer-1.5
+ollama launch opencode --model muse-glimmer-1.5
+ollama launch hermes --model muse-glimmer-1.5</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>Chạy bằng Meta muse-inference (NVIDIA CUDA 13.2+ / macOS 26.2+)</span>
+            <button class="copy-btn" type="button" data-copy>Sao chép</button>
+          </div>
+          <pre><code>pip install -U muse-inference
+muse-inference pull glimmer_1_5
+muse-inference serve --port 8090</code></pre>
+        </div>
+
+        <div class="callout">
+          <strong>Bộ Notebook chạy trên Cloud GPU của DEVKIT AI:</strong>
+          <ul style="margin: 8px 0 0; padding-left: 18px;">
+            <li><strong>Google Colab Pro (<code>L4</code> / <code>A100</code> — khuyên dùng):</strong> <code>DEVKIT_AI_Muse_Glimmer_1_5_Colab_Pro_Cloudflare_Ngrok.ipynb</code></li>
+            <li><strong>Kaggle miễn phí (<code>GPU T4 x2</code> · Ollama):</strong> <code>DEVKIT_AI_Muse_Glimmer_1_5_Ollama_Kaggle_Cloudflare_Ngrok.ipynb</code></li>
+            <li><strong>Kaggle (<code>GPU T4 x2</code> · Meta <code>muse-inference</code>):</strong> <code>DEVKIT_AI_Muse_Glimmer_1_5_MuseInference_Kaggle_Cloudflare_Ngrok.ipynb</code></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="footer">
+        <div><strong>DEVKIT AI</strong> — Tài liệu tổng hợp kỹ thuật về <strong>Meta Muse Glimmer 1.5 (30B)</strong> (biên soạn ngày <code>22/12/2026</code>).</div>
+        <div class="footer-links">
+          <a href="https://ollama.com/library/muse-glimmer-1.5" target="_blank" rel="noopener noreferrer">Ollama: muse-glimmer-1.5</a>
+          <a href="https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B" target="_blank" rel="noopener noreferrer">Hugging Face: Meta 30B</a>
+          <a href="https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF" target="_blank" rel="noopener noreferrer">Unsloth GGUF</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const toggle = document.getElementById("themeToggle");
+      const saved = localStorage.getItem("devkit-mg15-theme");
+      if (saved === "dark" || (!saved && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        root.classList.add("dark");
+        toggle.textContent = "☀️ Sáng";
+      }
+      toggle.addEventListener("click", function () {
+        const isDark = root.classList.toggle("dark");
+        toggle.textContent = isDark ? "☀️ Sáng" : "🌙 Tối";
+        localStorage.setItem("devkit-mg15-theme", isDark ? "dark" : "light");
+      });
+
+      const progressBar = document.getElementById("progressBar");
+      function updateProgress() {
+        const h = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = h > 0 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)) : 0;
+        progressBar.style.width = pct.toFixed(1) + "%";
+      }
+      window.addEventListener("scroll", updateProgress, { passive: true });
+      updateProgress();
+
+      const tocLinks = Array.from(document.querySelectorAll(".toc-link"));
+      const sections = tocLinks.map(function (l) { return document.getElementById(l.getAttribute("href").slice(1)); }).filter(Boolean);
+      if ("IntersectionObserver" in window && sections.length) {
+        const obs = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              const id = "#" + entry.target.id;
+              tocLinks.forEach(function (l) { l.classList.toggle("active", l.getAttribute("href") === id); });
+            }
+          });
+        }, { rootMargin: "-20% 0px -65% 0px", threshold: 0.05 });
+        sections.forEach(function (s) { obs.observe(s); });
+      }
+
+      document.querySelectorAll("[data-tabs]").forEach(function (group) {
+        const btns = group.querySelectorAll(".tab-btn");
+        const panels = group.querySelectorAll(".tab-panel");
+        btns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const name = btn.getAttribute("data-tab");
+            btns.forEach(function (b) { b.classList.toggle("active", b === btn); });
+            panels.forEach(function (p) { p.classList.toggle("active", p.getAttribute("data-panel") === name); });
+          });
+        });
+      });
+
+      document.querySelectorAll("[data-copy]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const block = btn.closest(".code-block");
+          const codeEl = block ? block.querySelector("pre code") : null;
+          if (!codeEl || !navigator.clipboard) return;
+          navigator.clipboard.writeText(codeEl.textContent || "").then(function () {
+            const old = btn.textContent;
+            btn.textContent = "Đã chép ✓";
+            btn.classList.add("copied");
+            setTimeout(function () { btn.textContent = old; btn.classList.remove("copied"); }, 1600);
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
