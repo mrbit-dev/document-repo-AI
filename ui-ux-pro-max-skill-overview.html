@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UI UX Pro Max Skill — Tổng Quan, Phân Tích Kiến Trúc &amp; Hướng Dẫn Dùng Cho Claude Code, Antigravity, Codex, OpenCode</title>
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-muted: #eef2f9;
+      --border: #dde4f0;
+      --border-strong: #c5d1e5;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --accent: #4f46e5;
+      --accent-teal: #0d9488;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --success-text: #047857;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --warning-border: #fde68a;
+      --danger: #be123c;
+      --danger-soft: #fff1f2;
+      --danger-border: #fecdd3;
+      --code-bg: #0f172a;
+      --code-header: #1e293b;
+      --code-border: #334155;
+      --code-text: #e2e8f0;
+      --code-muted: #94a3b8;
+      --inline-code-bg: #e8eef8;
+      --inline-code-text: #1e40af;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    html.dark {
+      --bg: #080c16;
+      --surface: #0f1626;
+      --surface-muted: #172138;
+      --border: #22304d;
+      --border-strong: #32466e;
+      --text: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --text-soft: #94a3b8;
+      --primary: #60a5fa;
+      --primary-hover: #93c5fd;
+      --primary-soft: rgba(59, 130, 246, 0.14);
+      --primary-border: rgba(96, 165, 250, 0.35);
+      --accent: #818cf8;
+      --accent-teal: #2dd4bf;
+      --success-soft: rgba(16, 185, 129, 0.12);
+      --success-border: rgba(52, 211, 153, 0.35);
+      --success-text: #6ee7b7;
+      --warning: #fbbf24;
+      --warning-soft: rgba(245, 158, 11, 0.12);
+      --warning-border: rgba(245, 158, 11, 0.32);
+      --danger: #fda4af;
+      --danger-soft: rgba(244, 63, 94, 0.12);
+      --danger-border: rgba(251, 113, 133, 0.32);
+      --code-bg: #04070f;
+      --code-header: #0d1424;
+      --code-border: #1f2c47;
+      --code-text: #e2e8f0;
+      --code-muted: #94a3b8;
+      --inline-code-bg: #18243d;
+      --inline-code-text: #93c5fd;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.38);
+      --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.48);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.68;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--primary); text-decoration: none; font-weight: 500; }
+    a:hover { text-decoration: underline; }
+
+    code:not(pre code) {
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      background: var(--inline-code-bg);
+      color: var(--inline-code-text);
+      padding: 0.14em 0.44em;
+      border-radius: 5px;
+      word-break: break-word;
+    }
+
+    /* Sticky Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+      letter-spacing: -0.02em;
+    }
+    .brand-meta { display: flex; flex-direction: column; line-height: 1.25; }
+    .brand-title { font-weight: 700; font-size: 14.5px; color: var(--text); }
+    .brand-sub { font-size: 11.5px; color: var(--text-soft); }
+
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-muted); text-decoration: none; }
+
+    .progress-track { height: 3px; width: 100%; background: transparent; overflow: hidden; }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent), var(--accent-teal));
+      transition: width 0.08s linear;
+    }
+
+    /* Layout */
+    .layout {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sidebar-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-soft);
+      margin: 0 0 12px 10px;
+    }
+
+    .toc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+    .toc-link {
+      display: flex;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border-left: 2.5px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .toc-link:hover { background: var(--surface-muted); color: var(--text); text-decoration: none; }
+    .toc-link.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-left-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sidebar-footer strong { color: var(--text-muted); }
+
+    /* Main */
+    .main { max-width: 920px; min-width: 0; display: flex; flex-direction: column; gap: 28px; }
+
+    /* Hero */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 36px 34px 30px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--accent), var(--accent-teal));
+    }
+
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+    .pill.neutral { background: var(--surface-muted); color: var(--text-muted); border-color: var(--border); }
+    .pill.success { background: var(--success-soft); color: var(--success-text); border-color: var(--success-border); }
+    .pill.warning { background: var(--warning-soft); color: var(--warning); border-color: var(--warning-border); }
+
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(1.75rem, 3.1vw, 2.35rem);
+      line-height: 1.22;
+      letter-spacing: -0.025em;
+    }
+    .hero-lead {
+      margin: 0 0 24px;
+      font-size: 16px;
+      line-height: 1.68;
+      color: var(--text-muted);
+      max-width: 72ch;
+    }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .kpi-card {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 14px 12px;
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-soft);
+      margin-bottom: 4px;
+    }
+    .kpi-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+
+    /* Sections */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 30px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      padding: 3px 8px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .section h2 {
+      margin: 0;
+      font-size: 1.38rem;
+      letter-spacing: -0.015em;
+      line-height: 1.3;
+    }
+    .section h3 {
+      margin: 22px 0 10px;
+      font-size: 1.06rem;
+      color: var(--text);
+    }
+    .section p { margin: 0 0 12px; color: var(--text-muted); }
+    .section ul, .section ol { margin: 0 0 14px; padding-left: 20px; color: var(--text-muted); }
+    .section li { margin-bottom: 6px; }
+    .section li strong { color: var(--text); }
+
+    /* Grids & Cards */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+    .card {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 18px 16px;
+    }
+    .card h4 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card p { margin: 0; font-size: 13.8px; color: var(--text-muted); }
+
+    .card.good { background: var(--success-soft); border-color: var(--success-border); }
+    .card.good h4 { color: var(--success-text); }
+    .card.warn { background: var(--warning-soft); border-color: var(--warning-border); }
+    .card.warn h4 { color: var(--warning); }
+
+    /* Flow steps */
+    .flow-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+    .flow-step {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      position: relative;
+    }
+    .flow-step-num {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .flow-step h4 { margin: 0 0 6px; font-size: 14px; color: var(--text); }
+    .flow-step p { margin: 0; font-size: 12.8px; color: var(--text-muted); line-height: 1.52; }
+
+    /* Callouts */
+    .callout {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin: 14px 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+    .callout strong { color: var(--text); }
+    .callout.warn {
+      background: var(--warning-soft);
+      border-color: var(--warning-border);
+      border-left-color: var(--warning);
+    }
+    .callout.success {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+      border-left-color: var(--accent-teal);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      margin: 14px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.8px;
+      text-align: left;
+    }
+    th, td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    thead th {
+      background: var(--surface-muted);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: var(--surface-muted); }
+
+    /* Code blocks */
+    .code-block {
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 11px;
+      overflow: hidden;
+      margin: 12px 0 16px;
+    }
+    .code-header {
+      background: var(--code-header);
+      border-bottom: 1px solid var(--code-border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .code-lang {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--code-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .copy-btn {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
+    .copy-btn.copied { background: #047857; border-color: #10b981; color: #fff; }
+
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--code-text);
+    }
+
+    /* Tabs */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .tab-btn {
+      padding: 8px 15px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--primary-border); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Footer */
+    .footer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text-soft);
+    }
+    .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .kpi-grid, .flow-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .hero { padding: 24px 20px; }
+      .section { padding: 22px 18px; }
+      .kpi-grid, .flow-grid, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">UI+</div>
+        <div class="brand-meta">
+          <span class="brand-title">UI UX Pro Max Skill</span>
+          <span class="brand-sub">Tổng quan, Phân tích &amp; Hướng dẫn AI Agents</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a class="btn" href="https://github.com/nextlevelbuilder/ui-ux-pro-max-skill" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+        <a class="btn" href="https://uupm.cc" target="_blank" rel="noopener noreferrer">uupm.cc</a>
+        <button class="btn" id="themeToggle" type="button" aria-label="Đổi giao diện sáng tối">🌙 Tối</button>
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+  </header>
+
+  <div class="layout">
+    <!-- Sidebar TOC -->
+    <aside class="sidebar">
+      <div class="sidebar-label">Mục lục tài liệu</div>
+      <ul class="toc-list">
+        <li><a class="toc-link active" href="#overview">1. Tổng quan &amp; Chỉ số</a></li>
+        <li><a class="toc-link" href="#architecture">2. Kiến trúc &amp; Cơ chế v2.0</a></li>
+        <li><a class="toc-link" href="#analysis">3. Phân tích chuyên sâu</a></li>
+        <li><a class="toc-link" href="#agents">4. Hướng dẫn 4 AI Agents</a></li>
+        <li><a class="toc-link" href="#advanced">5. Lệnh nâng cao &amp; Prompt</a></li>
+        <li><a class="toc-link" href="#troubleshooting">6. Xử lý lỗi thường gặp</a></li>
+      </ul>
+      <div class="sidebar-footer">
+        <div><strong>Repo:</strong> <code>nextlevelbuilder/ui-ux-pro-max-skill</code></div>
+        <div><strong>CLI:</strong> <code>ui-ux-pro-max-cli</code> (<code>uipro</code>)</div>
+        <div><strong>Giấy phép:</strong> MIT License</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Hero -->
+      <section class="hero" id="overview">
+        <div class="hero-badges">
+          <span class="pill">Design Intelligence Skill v2.0+</span>
+          <span class="pill success">MIT Open Source</span>
+          <span class="pill neutral">Python 3.x Stdlib</span>
+          <span class="pill neutral">Multi-Agent Ready</span>
+        </div>
+        <h1>UI UX Pro Max Skill — Bộ Não Thiết Kế Giao Diện Cho AI Coding Agents</h1>
+        <p class="hero-lead">
+          <strong>UI UX Pro Max</strong> (<code>nextlevelbuilder/ui-ux-pro-max-skill</code>) là một AI Skill mã nguồn mở cung cấp <em>Design Intelligence</em> (trí tuệ thiết kế) giúp các AI agent như <strong>Claude Code</strong>, <strong>Antigravity</strong>, <strong>Codex CLI</strong> và <strong>OpenCode</strong> tự động sinh ra hệ thống thiết kế hoàn chỉnh (bố cục, phong cách, bảng màu, cặp font, hiệu ứng, anti-patterns) thay vì viết giao diện "AI mặc định" rời rạc.
+        </p>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Reasoning Rules</div>
+            <div class="kpi-value">194</div>
+            <div class="kpi-sub">Quy tắc theo ngành hàng</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">UI Styles</div>
+            <div class="kpi-value">80</div>
+            <div class="kpi-sub">51 active · 29 supplemental</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Color &amp; Fonts</div>
+            <div class="kpi-value">194 / 74</div>
+            <div class="kpi-sub">Palettes &amp; Font pairings</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Tech Stacks</div>
+            <div class="kpi-value">22</div>
+            <div class="kpi-sub">Web, Mobile &amp; Desktop</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 1: Quy mô kho tri thức -->
+      <section class="section">
+        <div class="section-head">
+          <span class="section-num">01</span>
+          <h2>Kho Dữ Liệu &amp; Năng Lực Cốt Lõi</h2>
+        </div>
+        <p>
+          Thay vì để LLM tự đoán màu sắc hay copy mẫu Tailwind quen thuộc, <strong>UI UX Pro Max</strong> đóng gói sẵn một cơ sở dữ liệu thiết kế có cấu trúc (dạng CSV + JSON rules) và bộ máy tìm kiếm BM25 chạy hoàn toàn cục bộ:
+        </p>
+        <div class="grid-3">
+          <div class="card">
+            <h4>🎨 Hệ thống Style &amp; Màu</h4>
+            <p><strong>80 UI styles</strong> (51 active, 29 supplemental, 9 deprecated tự redirect), <strong>194 bảng màu</strong> map 1:1 với 194 loại sản phẩm, và <strong>34 mẫu landing page</strong> chuyên biệt.</p>
+          </div>
+          <div class="card">
+            <h4>🔤 Typography &amp; Icons</h4>
+            <p><strong>74 cặp font</strong> kèm link Google Fonts, hậu kiểm trên danh mục <strong>1,934 Google Fonts</strong> đã duyệt bản quyền và <strong>105 hướng dẫn icon</strong> (Phosphor manifest 1,512 icons).</p>
+          </div>
+          <div class="card">
+            <h4>📐 UX &amp; Biểu đồ</h4>
+            <p><strong>141 UX Guidelines</strong> (accessibility, resilient text, chips/badges, form validation, web maps, IME-safe Enter) và <strong>25 loại biểu đồ</strong> cho dashboard.</p>
+          </div>
+        </div>
+
+        <h3>Phân loại 22 Tech Stacks được hỗ trợ</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nhóm nền tảng</th>
+                <th>Các Stack cụ thể</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Web (Mặc định)</strong></td>
+                <td><code>HTML + Tailwind</code> (mặc định nếu người dùng không chỉ định)</td>
+              </tr>
+              <tr>
+                <td><strong>React / Vue / Web khác</strong></td>
+                <td><code>React</code>, <code>Next.js</code>, <code>shadcn/ui</code>, <code>Vue</code>, <code>Nuxt.js</code>, <code>Nuxt UI</code>, <code>Angular</code>, <code>Svelte</code>, <code>Astro</code>, <code>Three.js</code>, <code>Laravel</code> (Blade, Livewire, Inertia.js)</td>
+              </tr>
+              <tr>
+                <td><strong>Mobile</strong></td>
+                <td><code>SwiftUI</code> (iOS), <code>Jetpack Compose</code> (Android), <code>React Native</code>, <code>Flutter</code></td>
+              </tr>
+              <tr>
+                <td><strong>Desktop</strong></td>
+                <td><code>JavaFX</code>, <code>WPF</code>, <code>WinUI 3</code>, <code>Avalonia</code>, <code>Uno Platform</code>, <code>UWP</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 2: Architecture & How It Works -->
+      <section class="section" id="architecture">
+        <div class="section-head">
+          <span class="section-num">02</span>
+          <h2>Phân Tích Kiến Trúc &amp; Cơ Chế Hoạt Động (v2.0)</h2>
+        </div>
+
+        <h3>Luồng xử lý 4 bước của Design System Generator</h3>
+        <p>Khi bạn yêu cầu AI Agent thiết kế hoặc sửa UI, skill sẽ kích hoạt script <code>search.py</code> chạy qua 4 giai đoạn:</p>
+
+        <div class="flow-grid">
+          <div class="flow-step">
+            <span class="flow-step-num">BƯỚC 1</span>
+            <h4>User Request</h4>
+            <p>Nhận yêu cầu tự nhiên, ví dụ: <em>"Build a landing page for my beauty spa"</em>.</p>
+          </div>
+          <div class="flow-step">
+            <span class="flow-step-num">BƯỚC 2</span>
+            <h4>Multi-Domain Search</h4>
+            <p>Chạy 5 luồng tìm kiếm BM25 song song: Product (194), Style (80), Color (194), Landing Pattern (34), Typography (74).</p>
+          </div>
+          <div class="flow-step">
+            <span class="flow-step-num">BƯỚC 3</span>
+            <h4>Reasoning Engine</h4>
+            <p>Áp dụng 194 quy tắc ngành hàng, lọc anti-patterns (ví dụ cấm gradient tím AI cho app ngân hàng), xử lý JSON decision rules.</p>
+          </div>
+          <div class="flow-step">
+            <span class="flow-step-num">BƯỚC 4</span>
+            <h4>Design System Output</h4>
+            <p>Trả về Pattern, Style, Bảng màu Hex, Cặp font, Key Effects, Anti-patterns cần tránh &amp; Pre-delivery checklist.</p>
+          </div>
+        </div>
+
+        <h3>Kiến trúc kỹ thuật &amp; Mô hình "Master + Overrides"</h3>
+        <ul>
+          <li><strong>Zero-dependency Python Engine:</strong> Script <code>scripts/search.py</code> chỉ dùng thư viện chuẩn của Python 3.x (không cần <code>pip install</code>, không gọi API mạng lúc truy vấn), đảm bảo tốc độ nhanh và chạy được cả trong môi trường sandbox/offline.</li>
+          <li><strong>Template-based CLI (<code>ui-ux-pro-max-cli</code>):</strong> Nguồn dữ liệu gốc nằm ở <code>src/ui-ux-pro-max/</code> (data CSV, scripts Python, templates). Lệnh <code>uipro init --ai &lt;platform&gt;</code> sẽ sinh ra đúng cấu trúc thư mục mà từng AI agent yêu cầu.</li>
+          <li><strong>Persist Design System (<code>--persist</code>):</strong> Cho phép lưu Design System thành file cố định để dùng xuyên suốt nhiều phiên chat theo cơ chế phân cấp:
+            <ul>
+              <li><code>design-system/&lt;project-slug&gt;/MASTER.md</code>: Nguồn chân lý toàn cục (Global Source of Truth).</li>
+              <li><code>design-system/&lt;project-slug&gt;/pages/&lt;page-name&gt;.md</code>: Quy tắc ghi đè riêng cho từng trang (chỉ ghi phần khác với Master).</li>
+              <li><code>preview.html</code> (khi thêm <code>--preview</code>): Trang xem trước trực quan bảng màu, font và component.</li>
+              <li><code>tokens.json</code> / <code>tokens.css</code> (khi thêm <code>--tokens dtcg</code> hoặc <code>--tokens css</code>): Xuất W3C Design Tokens hoặc biến CSS <code>:root</code> ở cấp Master.</li>
+            </ul>
+          </li>
+          <li><strong>Tìm kiếm nhận biết phiên bản &amp; RTL:</strong> Hỗ trợ lọc theo phiên bản framework cũ (vd: <code>Svelte 4</code>, <code>Next.js 15</code>) và lọc tương thích giao diện phải-sang-trái (<code>--rtl=full</code> hoặc <code>--rtl=partial</code> cho tiếng Ả Rập, Do Thái, Ba Tư).</li>
+        </ul>
+      </section>
+
+      <!-- Section 3: Deep Analysis -->
+      <section class="section" id="analysis">
+        <div class="section-head">
+          <span class="section-num">03</span>
+          <h2>Phân Tích Chuyên Sâu: Điểm Mạnh, Hạn Chế &amp; Basic vs. Premium</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="card good">
+            <h4>✅ Điểm mạnh nổi bật</h4>
+            <ul>
+              <li><strong>Chống "AI Slop" hiệu quả:</strong> Có sẵn danh sách <em>Anti-patterns</em> theo ngành và <em>Pre-delivery Checklist</em> (cấm dùng emoji làm icon, bắt buộc <code>cursor-pointer</code>, contrast tối thiểu 4.5:1, tôn trọng <code>prefers-reduced-motion</code>, kiểm tra 4 breakpoint 375/768/1024/1440px).</li>
+              <li><strong>Deterministic &amp; Nhanh:</strong> Dùng thuật toán BM25 + CSV + JSON rules nên kết quả ổn định, không tốn token LLM cho việc "nghĩ bừa" bảng màu.</li>
+              <li><strong>Resilient Text &amp; Compact UI:</strong> Có rule xử lý các lỗi UI thực tế hay gặp như rớt chữ tiêu đề (orphan heading), tràn chip/tag (<code>+n</code> disclosure), badge không dựa vào mỗi màu sắc, và micro-interaction bị ngắt giữa chừng.</li>
+              <li><strong>Đa nền tảng thật sự:</strong> Từ Web (React/Vue/Svelte/Laravel) đến Mobile (SwiftUI/Compose/Flutter) và Desktop (WPF/WinUI 3/Avalonia/JavaFX).</li>
+            </ul>
+          </div>
+          <div class="card warn">
+            <h4>⚠️ Hạn chế &amp; Điểm cần lưu ý</h4>
+            <ul>
+              <li><strong>Yêu cầu Python 3.x:</strong> Máy người dùng bắt buộc phải cài sẵn <code>python3</code>. Skill có quy tắc cấm AI agent tự ý cài đặt phần mềm thay người dùng.</li>
+              <li><strong>Không tự động viết lại app cũ:</strong> Lệnh search chỉ trả về <em>design guidance</em>. Nếu muốn retheme app đang chạy, bạn phải nhắc agent thực hiện quy trình 4 bước: Audit → Map token → Migrate từng cụm → Verify.</li>
+              <li><strong>Cắt ngắn output ở 300 ký tự:</strong> Chế độ đọc cho người (ASCII/Markdown) tự cắt các trường dài quá 300 ký tự; cần truyền cờ <code>--json</code> nếu muốn lấy toàn bộ dữ liệu thô.</li>
+              <li><strong>Giới hạn token trên Claude Code:</strong> Khi yêu cầu sinh UI quá lớn một lúc, Claude Code có thể báo lỗi vượt <code>output token maximum</code> — cần chia nhỏ task hoặc tăng <code>CLAUDE_CODE_MAX_OUTPUT_TOKENS</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>So sánh phiên bản Basic (Open Source) vs. Premium (<code>uupm.cc</code>)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tiêu chí</th>
+                <th>🟢 Basic (Repo GitHub này)</th>
+                <th>🟡 Premium (uupm.cc)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Giấy phép &amp; Chi phí</strong></td>
+                <td>Miễn phí, mã nguồn mở (MIT License).</td>
+                <td>Trả phí thương mại tại <code>uupm.cc</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>Dữ liệu UI/UX cốt lõi</strong></td>
+                <td>Đầy đủ 80 styles, 194 product rules, 194 palettes, 74 font pairings, 22 tech stacks.</td>
+                <td>Bao gồm toàn bộ Basic + mở rộng kỹ năng thiết kế thương hiệu.</td>
+              </tr>
+              <tr>
+                <td><strong>Brand &amp; Visual Assets</strong></td>
+                <td>Tập trung vào UI/UX code &amp; design system.</td>
+                <td>Thêm Brand Identity, Logo Design, CIP, Banner, Slide thuyết trình, Custom Iconography &amp; tích hợp AI tạo ảnh asset thật.</td>
+              </tr>
+              <tr>
+                <td><strong>Kiến trúc Team / Support</strong></td>
+                <td>Cộng đồng GitHub &amp; tài liệu chuẩn.</td>
+                <td>Kiến trúc Design Token quy mô Enterprise &amp; hỗ trợ kỹ thuật ưu tiên.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 4: Guide for 4 AI Agents -->
+      <section class="section" id="agents">
+        <div class="section-head">
+          <span class="section-num">04</span>
+          <h2>Hướng Dẫn Cài Đặt &amp; Sử Dụng Cho 4 AI Agents</h2>
+        </div>
+
+        <div class="callout warn">
+          <strong>Điều kiện tiên quyết chung:</strong>
+          <ul style="margin: 6px 0 0; padding-left: 18px;">
+            <li>Cài sẵn <strong>Python 3.x</strong> (kiểm tra bằng <code>python3 --version</code> hoặc <code>python --version</code> trên Windows).</li>
+            <li>Cài sẵn <strong>Node.js / npm</strong> (hoặc dùng <code>npx</code> không cần cài global).</li>
+            <li>Luôn dùng gói npm <code>ui-ux-pro-max-cli</code> (lệnh <code>uipro</code>). <strong>Không dùng</strong> gói cũ <code>uipro-cli</code> vì đã lỗi thời.</li>
+          </ul>
+        </div>
+
+        <h3>Bảng so sánh nhanh 4 AI Agents</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>AI Agent</th>
+                <th>Lệnh cài đặt (Project)</th>
+                <th>Thư mục Project / Global</th>
+                <th>Cơ chế kích hoạt</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Claude Code</strong></td>
+                <td><code>uipro init --ai claude</code><br><small>(hoặc <code>/plugin marketplace add ...</code>)</small></td>
+                <td><code>.claude/skills/ui-ux-pro-max</code><br><code>~/.claude/skills/</code></td>
+                <td>Auto-activate Skill Mode</td>
+              </tr>
+              <tr>
+                <td><strong>Antigravity</strong></td>
+                <td><code>uipro init --ai antigravity</code></td>
+                <td><code>.agents/skills/ui-ux-pro-max</code><br><code>~/.agents/skills/</code></td>
+                <td>Auto-discover <code>SKILL.md</code> + đọc <code>AGENTS.md</code></td>
+              </tr>
+              <tr>
+                <td><strong>Codex CLI</strong></td>
+                <td><code>uipro init --ai codex</code></td>
+                <td><code>.agents/skills/ui-ux-pro-max</code><br><code>~/.agents/skills/</code> (<code>--ai universal --global</code>)</td>
+                <td>Auto-activate Skill Mode (<code>.agents/skills/</code>)</td>
+              </tr>
+              <tr>
+                <td><strong>OpenCode</strong></td>
+                <td><code>uipro init --ai opencode</code></td>
+                <td>Thư mục skill của OpenCode<br><code>~/.config/opencode/skills/</code></td>
+                <td>Auto-activate Skill Mode</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Interactive Agent Tabs -->
+        <div data-tabs="agents">
+          <div class="tabs-bar" role="tablist">
+            <button class="tab-btn active" type="button" data-tab="claude">1. Claude Code</button>
+            <button class="tab-btn" type="button" data-tab="antigravity">2. Antigravity</button>
+            <button class="tab-btn" type="button" data-tab="codex">3. Codex CLI</button>
+            <button class="tab-btn" type="button" data-tab="opencode">4. OpenCode</button>
+          </div>
+
+          <!-- Tab 1: Claude Code -->
+          <div class="tab-panel active" data-panel="claude">
+            <h3>Cài đặt cho Claude Code (3 cách)</h3>
+            <p><strong>Cách 1: Qua Claude Marketplace (Khuyên dùng trong phiên Claude Code)</strong></p>
+            <div class="code-block">
+              <div class="code-header">
+                <span class="code-lang">Claude Code Slash Commands</span>
+                <button class="copy-btn" type="button" data-copy>Copy</button>
+              </div>
+              <pre><code>/plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill
+/plugin install ui-ux-pro-max@ui-ux-pro-max-skill</code></pre>
+            </div>
+
+            <p><strong>Cách 2: Qua CLI (<code>uipro</code> hoặc <code>npx</code>)</strong></p>
+            <div class="code-block">
+              <div class="code-header">
+                <span class="code-lang">Shell / PowerShell</span>
+                <button class="copy-btn" type="button" data-copy>Copy</button>
+              </div>
+              <pre><code># Cài theo từng project (tạo .claude/skills/ui-ux-pro-max)
+npx ui-ux-pro-max-cli init --ai claude
+
+# Hoặc cài global dùng cho mọi project (~/.claude/skills/)
+npm install -g ui-ux-pro-max-cli
+uipro init --ai claude --global</code></pre>
+            </div>
+
+            <p><strong>Cách 3: Qua GitHub CLI</strong></p>
+            <div class="code-block">
+              <div class="code-header">
+                <span class="code-lang">Shell</span>
+                <button class="copy-btn" type="button" data-copy>Copy</button>
+              </div>
+              <pre><code>gh skill install nextlevelbuilder/ui-ux-pro-max-skill .claude/skills/ui-ux-pro-max</code></pre>
+            </div>
+
+            <div class="callout">
+              <strong>Cách dùng trên Claude Code:</strong> Chỉ cần chat tự nhiên (ví dụ: <em>"Build a landing page for my SaaS product"</em>), Claude Code sẽ tự động nạp skill, chạy <code>.claude/skills/ui-ux-pro-max/scripts/search.py</code> và code theo Design System sinh ra. Nếu gặp lỗi <code>response exceeded output token maximum</code>, hãy đặt biến môi trường <code>CLAUDE_CODE_MAX_OUTPUT_TOKENS="64000"</code> trước khi mở Claude Code.
+            </div>
+          </div>
+
+          <!-- Tab 2: Antigravity -->
+          <div class="tab-panel" data-panel="antigravity">
+            <h3>Cài đặt cho Antigravity</h3>
+            <p>Antigravity tự động nhận diện Agent Skills tại <code>.agents/skills/*/SKILL.md</code> (theo project) hoặc <code>~/.agents/skills/</code> (global), đồng thời đọc hướng dẫn cấp workspace từ file <code>AGENTS.md</code>.</p>
+            <div class="code-block">
+              <div class="code-header">
+                <span class="code-lang">Shell / PowerShell</span>
+                <button class="copy-btn" type="button" data-copy>Copy</button>
+              </div>
+              <pre><code># 1. Cài cho project hiện tại (tạo .agents/skills/ui-ux-pro-max)
+npx ui-ux-pro-max-cli init --ai antigravity
+
+# 2. Hoặc cài global (~/.agents/skills/) để mọi workspace đều dùng được
+uipro init --ai antigravity --global</code></pre>
+            </div>
+
+            <h3>Cách dùng hiệu quả trên Antigravity</h3>
+            <ul>
+              <li><strong>Tự động kích hoạt:</strong> Khi bạn yêu cầu tạo/sửa giao diện web, dashboard hoặc mobile app, Antigravity sẽ tự đọc <code>SKILL.md</code> trong <code>.agents/skills/ui-ux-pro-max/</code>.</li>
+              <li><strong>Chạy trực tiếp khi cần token/preview:</strong> Bạn có thể bảo Antigravity chạy trước lệnh sinh Design System và lưu vào <code>MASTER.md</code> để các subagent dùng chung một chuẩn thiết kế:</li>
+            </ul>
+            <div class="code-block">
+              <div class="code-header">
+                <span class="code-lang">Python CLI (Antigravity / .agents)</span>
+                <button class="copy-btn" type="button" data-copy>Copy</button>
+              </div>
+              <pre><code>python3 .agents/skills/ui-ux-pro-max/scripts/search.py "SaaS dashboard" --design-system --persist --preview -p "MyApp"</code></pre>
+            </div>
+          </div>
+
+          <!-- Tab 3: Codex CLI -->
+          <div class="tab-panel" data-panel="codex">
+            <h3>Cài đặt cho Codex CLI</h3>
+            <p>Codex CLI dùng chung chuẩn thư mục <code>.agents/skills/</code> tương tự Antigravity.</p>
+            <div class="code-block">
+              <div class="code-header">
+                <span class="code-lang">Shell / PowerShell</span>
+                <button class="copy-btn" type="button" data-copy>Copy</button>
+              </div>
+              <pre><code># Cài cho project hiện tại (.agents/skills/ui-ux-pro-max)
+npx ui-ux-pro-max-cli init --ai codex
+
+# Nếu muốn cài global vào ~/.agents/skills/ (dùng cờ universal)
+uipro init --ai universal --global</code></pre>
+            </div>
+
+            <div class="callout success">
+              <strong>Mẹo dùng trên Codex CLI:</strong> Codex CLI rất mạnh khi làm việc theo batch/task độc lập. Hãy chạy lệnh <code>--design-system --persist --tokens css</code> trước để tạo sẵn <code>design-system/&lt;app&gt;/MASTER.md</code> và <code>tokens.css</code>, sau đó nhắc Codex đọc 2 file này trước khi code từng component.
+            </div>
+          </div>
+
+          <!-- Tab 4: OpenCode -->
+          <div class="tab-panel" data-panel="opencode">
+            <h3>Cài đặt cho OpenCode</h3>
+            <p>OpenCode hỗ trợ Skill Mode (tự động kích hoạt khi có yêu cầu UI/UX) và có thư mục global riêng tại <code>~/.config/opencode/skills/</code>.</p>
+            <div class="code-block">
+              <div class="code-header">
+                <span class="code-lang">Shell / PowerShell</span>
+                <button class="copy-btn" type="button" data-copy>Copy</button>
+              </div>
+              <pre><code># Cài cho project hiện tại
+npx ui-ux-pro-max-cli init --ai opencode
+
+# Hoặc cài global (~/.config/opencode/skills/)
+uipro init --ai opencode --global</code></pre>
+            </div>
+
+            <p><strong>Cách dùng trên OpenCode:</strong> Nhập prompt bình thường kèm tên tech stack bạn muốn (ví dụ: <em>"Design a fintech banking app with dark theme using Next.js and shadcn/ui"</em>). Nếu cài nhiều agent cùng lúc trong một repo, bạn có thể dùng <code>uipro init --ai all</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 5: Advanced CLI & Prompts -->
+      <section class="section" id="advanced">
+        <div class="section-head">
+          <span class="section-num">05</span>
+          <h2>Thực Chiến: Lệnh CLI Nâng Cao &amp; Prompt Mẫu</h2>
+        </div>
+
+        <h3>1. Quản lý vòng đời Skill bằng <code>uipro</code></h3>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">uipro CLI Management</span>
+            <button class="copy-btn" type="button" data-copy>Copy</button>
+          </div>
+          <pre><code>uipro versions              # Xem các phiên bản có sẵn
+uipro init --dry-run        # Xem trước file sẽ được ghi, không sửa ổ đĩa
+uipro init --offline        # Cài từ template đóng gói sẵn trong CLI
+uipro update                # Cập nhật skill trong project từ bản CLI mới nhất
+uipro update --global       # Cập nhật skill bản global
+uipro uninstall             # Gỡ skill (tự nhận diện platform)</code></pre>
+        </div>
+
+        <h3>2. Gọi trực tiếp <code>search.py</code> (Design System, Tokens, RTL, Stack)</h3>
+        <p><em>Lưu ý: Thay <code>.claude/skills/</code> bằng <code>.agents/skills/</code> nếu bạn cài cho Antigravity hoặc Codex.</em></p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">Python search.py Advanced</span>
+            <button class="copy-btn" type="button" data-copy>Copy</button>
+          </div>
+          <pre><code># Sinh Design System + lưu MASTER.md + tạo preview.html + xuất tokens
+python3 .claude/skills/ui-ux-pro-max/scripts/search.py "fintech dashboard" --design-system --persist --preview --tokens css -p "FinApp"
+
+# Tạo file override riêng cho trang Checkout
+python3 .claude/skills/ui-ux-pro-max/scripts/search.py "fintech dashboard" --design-system --persist -p "FinApp" --page "checkout"
+
+# Xuất W3C Design Tokens (JSON) hoặc lấy full output không bị cắt 300 ký tự
+python3 .claude/skills/ui-ux-pro-max/scripts/search.py "SaaS" --domain style --json
+
+# Tìm theo domain riêng lẻ (style | typography | chart | ux | icons)
+python3 .claude/skills/ui-ux-pro-max/scripts/search.py "glassmorphism" --domain style
+python3 .claude/skills/ui-ux-pro-max/scripts/search.py "form validation" --stack react
+
+# Lọc style hỗ trợ RTL (Ả Rập, Do Thái, Ba Tư...)
+python3 .claude/skills/ui-ux-pro-max/scripts/search.py "dashboard" --domain style --rtl=full</code></pre>
+        </div>
+
+        <h3>3. Prompt mẫu: Retheme (làm mới giao diện) app có sẵn</h3>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">Prompt Template (Retheme Existing App)</span>
+            <button class="copy-btn" type="button" data-copy>Copy</button>
+          </div>
+          <pre><code>Use the ui-ux-pro-max skill to retheme my existing React app.
+Target style: Minimalism & Swiss Style.
+First inspect the framework and styling-library versions, routes, components,
+styles, and existing theme tokens. Keep the current component structure,
+behavior, and business logic.
+Reuse and update the existing semantic tokens for colors, typography, spacing,
+radii, shadows, and interaction states; add missing tokens rather than creating
+a parallel theme system. Replace hard-coded styles one component at a time.
+Verify contrast, keyboard focus, responsive layouts, and all supported light/dark
+modes. Summarize changed files and any remaining hard-coded styles.</code></pre>
+        </div>
+
+        <h3>4. Prompt mẫu: Đọc phân cấp <code>MASTER.md</code> + <code>pages/*.md</code></h3>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">Prompt Template (Hierarchical Retrieval)</span>
+            <button class="copy-btn" type="button" data-copy>Copy</button>
+          </div>
+          <pre><code>I am building the Checkout page. Please read design-system/finapp/MASTER.md.
+Also check if design-system/finapp/pages/checkout.md exists.
+If the page file exists, prioritize its rules.
+If not, use the Master rules exclusively.
+Now, generate the code...</code></pre>
+        </div>
+      </section>
+
+      <!-- Section 6: Troubleshooting -->
+      <section class="section" id="troubleshooting">
+        <div class="section-head">
+          <span class="section-num">06</span>
+          <h2>Xử Lý Lỗi Thường Gặp (Troubleshooting)</h2>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Lỗi / Hiện tượng</th>
+                <th>Nguyên nhân &amp; Cách khắc phục</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>response exceeded the ... output token maximum</code> (Claude Code)</td>
+                <td>
+                  Giới hạn token cho 1 phản hồi của Claude Code. Hãy yêu cầu Claude chia nhỏ task và ghi ra file dần, hoặc tăng giới hạn trước khi chạy:<br>
+                  PowerShell: <code>$env:CLAUDE_CODE_MAX_OUTPUT_TOKENS = "64000"; claude</code><br>
+                  Bash/Zsh: <code>export CLAUDE_CODE_MAX_OUTPUT_TOKENS="64000" && claude</code>
+                </td>
+              </tr>
+              <tr>
+                <td><code>uipro: unknown command 'uninstall'</code> hoặc <code>'update'</code></td>
+                <td>Bản <code>ui-ux-pro-max-cli</code> đang dùng đã cũ. Chạy <code>npm install -g ui-ux-pro-max-cli@latest</code> rồi thử lại.</td>
+              </tr>
+              <tr>
+                <td><code>npm install -g</code> báo lỗi phân quyền (Permission error)</td>
+                <td>Bỏ qua bước cài global, chạy trực tiếp bằng <code>npx ui-ux-pro-max-cli init --ai &lt;agent&gt;</code> hoặc dùng Node version manager (nvm).</td>
+              </tr>
+              <tr>
+                <td><code>Python not found</code> khi chạy script</td>
+                <td>Máy chưa có Python 3.x. Người dùng tự cài từ <a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">python.org</a> hoặc qua <code>winget</code> / <code>brew</code> / <code>apt</code>.</td>
+              </tr>
+              <tr>
+                <td>Kết quả trả về bị cắt cụt (truncated)</td>
+                <td>Đầu ra dạng chữ tự cắt các trường dài ở 300 ký tự. Thêm cờ <code>--json</code> vào cuối lệnh <code>search.py</code> để lấy dữ liệu đầy đủ.</td>
+              </tr>
+              <tr>
+                <td>Upload ZIP repo lên Claude.ai báo quá 200 files</td>
+                <td>Không nén cả repo GitHub để upload lên Claude.ai (vì chứa cả source CLI, docs, test). Với Claude Code, hãy cài qua Marketplace hoặc <code>uipro init --ai claude</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="footer">
+        <div>Tổng hợp &amp; phân tích kỹ thuật từ repository <strong>nextlevelbuilder/ui-ux-pro-max-skill</strong>.</div>
+        <div class="footer-links">
+          <a href="https://github.com/nextlevelbuilder/ui-ux-pro-max-skill" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://www.npmjs.com/package/ui-ux-pro-max-cli" target="_blank" rel="noopener noreferrer">npm: ui-ux-pro-max-cli</a>
+          <a href="https://uupm.cc" target="_blank" rel="noopener noreferrer">Trang chủ uupm.cc</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const toggle = document.getElementById("themeToggle");
+      const saved = localStorage.getItem("uupm-guide-theme");
+      if (saved === "dark" || (!saved && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        root.classList.add("dark");
+        toggle.textContent = "☀️ Sáng";
+      }
+      toggle.addEventListener("click", function () {
+        const isDark = root.classList.toggle("dark");
+        toggle.textContent = isDark ? "☀️ Sáng" : "🌙 Tối";
+        localStorage.setItem("uupm-guide-theme", isDark ? "dark" : "light");
+      });
+
+      const progressBar = document.getElementById("progressBar");
+      function updateProgress() {
+        const h = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = h > 0 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)) : 0;
+        progressBar.style.width = pct.toFixed(1) + "%";
+      }
+      window.addEventListener("scroll", updateProgress, { passive: true });
+      updateProgress();
+
+      const tocLinks = Array.from(document.querySelectorAll(".toc-link"));
+      const sections = tocLinks.map(function (l) {
+        return document.getElementById(l.getAttribute("href").slice(1));
+      }).filter(Boolean);
+
+      if ("IntersectionObserver" in window && sections.length) {
+        const obs = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              const id = "#" + entry.target.id;
+              tocLinks.forEach(function (l) {
+                l.classList.toggle("active", l.getAttribute("href") === id);
+              });
+            }
+          });
+        }, { rootMargin: "-20% 0px -65% 0px", threshold: 0.05 });
+        sections.forEach(function (s) { obs.observe(s); });
+      }
+
+      document.querySelectorAll("[data-tabs]").forEach(function (group) {
+        const btns = group.querySelectorAll(".tab-btn");
+        const panels = group.querySelectorAll(".tab-panel");
+        btns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const name = btn.getAttribute("data-tab");
+            btns.forEach(function (b) { b.classList.toggle("active", b === btn); });
+            panels.forEach(function (p) { p.classList.toggle("active", p.getAttribute("data-panel") === name); });
+          });
+        });
+      });
+
+      document.querySelectorAll("[data-copy]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const block = btn.closest(".code-block");
+          const codeEl = block ? block.querySelector("pre code") : null;
+          if (!codeEl || !navigator.clipboard) return;
+          navigator.clipboard.writeText(codeEl.textContent || "").then(function () {
+            const old = btn.textContent;
+            btn.textContent = "Đã copy ✓";
+            btn.classList.add("copied");
+            setTimeout(function () {
+              btn.textContent = old;
+              btn.classList.remove("copied");
+            }, 1600);
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
